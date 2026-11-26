@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "koNKgPw61ltSB3Yyl1lO8"
+uri = "file://generated-artifacts/VEGA_PHASE1_NPM_LICENSE_INVENTORY.csv"
+type = "table"
+title = "Vega npm license inventory"
+description = "Full npm package, version, lockfile path, resolved source, integrity, and license metadata for the Apache cutoff snapshot and current upstream head."
+logical_id = "15ec0340-33c7-4652-8f58-5bea3ff3216b"
+content_hash = "sha256:ae4e017d5dd1090c029462f5bdc6bbf05f729464dc5bc0c4b7cf7b29c79ca946"
+size = 772971
+mtime_ms = 1795718524016
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/15ec0340-33c7-4652-8f58-5bea3ff3216b/c42b29be-4f12-4eca-bb11-6a5bb7d0ca5d"
+storage_version_token = "1795718579477331"
+content_type = "text/csv"
