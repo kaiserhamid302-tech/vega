@@ -56,3 +56,73 @@ mtime_ms = 1795758425113
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/05a7ae6a-252a-437e-9f06-68f306e90a58/4edbf5a3-b6ac-4785-bbaf-27ce296fe653"
 storage_version_token = "1795758610977681"
 content_type = "text/csv"
+
+[[outputs]]
+id = "ECY_vnqlmd2_KZJ0_efad"
+uri = "file://generated-artifacts/9wolf-phase1c-npm-vulnerability-inventory.csv"
+type = "table"
+title = "NPM vulnerability inventory"
+description = "All 57 package findings from the lockfile audit, grouped by severity."
+logical_id = "ff4829d0-c726-461b-9758-6b6b67fa4973"
+content_hash = "sha256:0fa10aae5ecd80b9108993f4a982a26c940fe911b1ab858a149ea71ab8cea87d"
+size = 22599
+mtime_ms = 1795760823819
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/ff4829d0-c726-461b-9758-6b6b67fa4973/9151f320-3209-4d70-bf76-462f367353a1"
+storage_version_token = "1795760901486474"
+content_type = "text/csv"
+
+[[outputs]]
+id = "PPZYiVmOphlgB85irN9NB"
+uri = "file://generated-artifacts/9wolf-phase1c-shell-quote-paths.csv"
+type = "table"
+title = "shell-quote dependency paths"
+description = "Exact vulnerable dependency paths and patched version range."
+logical_id = "0f4a4cc2-c30b-4d55-b0e3-78ca56485dc1"
+content_hash = "sha256:9895bd9f9676c6289efd4617c5537ec6254fe23411adfc4ef219299e5ec7a480"
+size = 677
+mtime_ms = 1795760808826
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/0f4a4cc2-c30b-4d55-b0e3-78ca56485dc1/787db0b0-4c5e-494f-84d8-0b9e8332244f"
+storage_version_token = "1795760902809767"
+content_type = "text/csv"
+
+[[outputs]]
+id = "ISIvohIsw4Gpmwt9-oI68"
+uri = "file://generated-artifacts/9wolf-phase1c-android-license-inventory.csv"
+type = "table"
+title = "Android dependency license inventory"
+description = "Verified Maven licenses separated from unresolved Android AAR dependencies."
+logical_id = "af7079f9-8278-4204-b502-853d136f76ac"
+content_hash = "sha256:e0720ccaa584774dc5d089b1dd2aa83dfb46221d6d8c97b8f32a71870af64bbf"
+size = 4347
+mtime_ms = 1795760808827
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/af7079f9-8278-4204-b502-853d136f76ac/c735fa83-58e8-42d9-86d4-9325d0e6ffd7"
+storage_version_token = "1795760904088455"
+content_type = "text/csv"
+
+[[outputs]]
+id = "mM7ir_azFQfJ_Qymwl66V"
+uri = "file://generated-artifacts/9wolf-phase1c-native-binary-provenance.csv"
+type = "table"
+title = "Native binary provenance report"
+description = "Preserved SHA-256 values, source evidence, feature mapping, and unresolved provenance."
+logical_id = "ada4e3fc-49e0-4fcc-a5b3-4f6f7bebe5e0"
+content_hash = "sha256:4b8e94e41768d051da77996c275b7266622f3950b732c127c892463635fb2aef"
+size = 1479
+mtime_ms = 1795760808828
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/ada4e3fc-49e0-4fcc-a5b3-4f6f7bebe5e0/cd4e95ea-4474-4f58-b7ff-fb9e20a57784"
+storage_version_token = "1795760905371611"
+content_type = "text/csv"
+
+[[outputs]]
+id = "vlAvagICrg1KS_a4wgvm8"
+uri = "file://generated-artifacts/9wolf-phase1c-usque-go-modules.csv"
+type = "table"
+title = "WARP binary Go dependencies"
+description = "The 22 compiled modules embedded in libusque.so; individual licenses remain unverified."
+logical_id = "e54de50c-a16c-41a8-b270-d4895beff8be"
+content_hash = "sha256:fbb9dcec99c4c5a7d1eaa42f12f048b2dad2fc1dbc269fa38f1bbd171e7054cc"
+size = 3776
+mtime_ms = 1795760808881
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/e54de50c-a16c-41a8-b270-d4895beff8be/98250de7-38bb-4f30-88e7-58b86217874d"
+storage_version_token = "1795760906642905"
+content_type = "text/csv"
