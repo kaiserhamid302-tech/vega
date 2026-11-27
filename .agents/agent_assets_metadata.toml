@@ -154,3 +154,59 @@ mtime_ms = 1795762109943
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/161c03e8-6607-4292-ac89-a3e5e2153da2/f5ca2606-e89b-4030-b9f1-91c3fbdb0fc7"
 storage_version_token = "1795762185949047"
 content_type = "text/csv"
+
+[[outputs]]
+id = "ps3mZdSganudxQcOcFEFB"
+uri = "file://generated-artifacts/phase1e-readiness/npm-production-vulnerability-findings.csv"
+type = "table"
+title = "npm-এর ৫০টি production finding"
+description = "৫০টি প্যাকেজ-স্তরের finding, advisory ID, সংস্করণ, dependency path, সম্ভাব্য ঝুঁকি ও সতর্ক remediation target।"
+logical_id = "43e8361d-5d89-4846-8aec-8ecb6618f0a4"
+content_hash = "sha256:24c5154c0888942aa9ea1aab0bf2c7633459f56a99a1402c1e330d9853604bd3"
+size = 51245
+mtime_ms = 1795765077327
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/43e8361d-5d89-4846-8aec-8ecb6618f0a4/47a68b2d-a12e-4c69-810e-87b9b5897fd2"
+storage_version_token = "1795765092845420"
+content_type = "text/csv"
+
+[[outputs]]
+id = "RqDLRmF7PNLkTlyHkG0jP"
+uri = "file://generated-artifacts/phase1e-readiness/android-maven-aar-license-inventory.csv"
+type = "table"
+title = "Android Maven/AAR লাইসেন্স তালিকা"
+description = "Expo AAR, player/FFmpeg, Cast, Notifee, OkHttp, NanoHTTPD, libtorrent4j এবং binary provenance-এর যাচাই-অবস্থা।"
+logical_id = "80cff454-e5bf-4223-9b6d-003bb13dfbd2"
+content_hash = "sha256:656100523c6f779fffd556f40b11220262362d1fd620b684b2a540e864ac3bc8"
+size = 12241
+mtime_ms = 1795765077329
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/80cff454-e5bf-4223-9b6d-003bb13dfbd2/9d66c7d4-df31-4b3d-b04b-99e3e7659ded"
+storage_version_token = "1795765094194064"
+content_type = "text/csv"
+
+[[outputs]]
+id = "npyiJo8RsH2UL-HSEqwHl"
+uri = "file://generated-artifacts/phase1e-readiness/lint-file-findings.csv"
+type = "table"
+title = "Lint-এর ৪৭টি ফাইলের তালিকা"
+description = "প্রতিটি file-এর ESLint error/warning count এবং সংশ্লিষ্ট rule।"
+logical_id = "f8c7c9e9-603c-4293-9b5e-9af29a321271"
+content_hash = "sha256:6a05562c9673bcf8f8d180dca084a7ded969028535d3a4ae68ca3636e0afaefb"
+size = 9781
+mtime_ms = 1795764972501
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/f8c7c9e9-603c-4293-9b5e-9af29a321271/eecbcb11-7097-432d-bc8a-5174b3b2235a"
+storage_version_token = "1795765095488787"
+content_type = "text/csv"
+
+[[outputs]]
+id = "aV_pkMFT_35WGmlW6winK"
+uri = "file://generated-artifacts/phase1e-readiness/test-failure-investigation.csv"
+type = "table"
+title = "ব্যর্থ টেস্টগুলোর কারণ"
+description = "Phase 1D-এর ৮টি ব্যর্থ test suite-এর root cause এবং Android build-এ প্রভাব।"
+logical_id = "6e514803-705a-42cb-8026-984d40fb6e0e"
+content_hash = "sha256:5cef383bac4c3bac43de53b21712ebae2a6b98af524286352441ef098e7f3236"
+size = 2549
+mtime_ms = 1795764978704
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/6e514803-705a-42cb-8026-984d40fb6e0e/e829e71a-f7fd-4427-8cd8-36233d94760f"
+storage_version_token = "1795765096795779"
+content_type = "text/csv"
