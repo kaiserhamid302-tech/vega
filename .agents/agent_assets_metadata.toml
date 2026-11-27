@@ -126,3 +126,31 @@ mtime_ms = 1795760808881
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/e54de50c-a16c-41a8-b270-d4895beff8be/98250de7-38bb-4f30-88e7-58b86217874d"
 storage_version_token = "1795760906642905"
 content_type = "text/csv"
+
+[[outputs]]
+id = "YeLr_VKEjr6KkRQMR8rPA"
+uri = "file://generated-artifacts/phase1d-npm-audit-summary.csv"
+type = "table"
+title = "Dependency audit summary"
+description = "Separate all-dependency and production-only NPM audit counts."
+logical_id = "bcec22c5-896f-4517-afa7-b235e53ef4d1"
+content_hash = "sha256:7f1d37bb4c18b1a8318b9bd4c9c55c44010fdd2519012eb2a82e32c6d2f57f41"
+size = 106
+mtime_ms = 1795762109945
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/bcec22c5-896f-4517-afa7-b235e53ef4d1/7accd689-bfec-423b-88d9-5febcdea6530"
+storage_version_token = "1795762184671660"
+content_type = "text/csv"
+
+[[outputs]]
+id = "VNO2hgO0kKQZ79-uhrVVa"
+uri = "file://generated-artifacts/phase1d-npm-audit-findings.csv"
+type = "table"
+title = "NPM audit findings"
+description = "Package-level findings, severity, affected scope, and available fixes."
+logical_id = "161c03e8-6607-4292-ac89-a3e5e2153da2"
+content_hash = "sha256:a1cc45929c7da2afd7cafb007766cab0cacfbaf3635ad89af87020c84475b9e7"
+size = 20114
+mtime_ms = 1795762109943
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/161c03e8-6607-4292-ac89-a3e5e2153da2/f5ca2606-e89b-4030-b9f1-91c3fbdb0fc7"
+storage_version_token = "1795762185949047"
+content_type = "text/csv"
