@@ -1,0 +1,3 @@
+- [9Wolf source baseline](9wolf-source-baseline.md) — Use only the approved Apache 2.0-era Vega source; audit any later code before merging.
+- [9Wolf product identity](9wolf-identity.md) — Product name is 9Wolf; intended Android application ID is `com.ninewolf.app`.
+- [Nested Git handling](nested-git-handling.md) — Replit may flatten nested Git metadata; verify the authoritative upstream branch after workspace snapshots.

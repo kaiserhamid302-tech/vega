@@ -14,3 +14,45 @@ mtime_ms = 1795718524016
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/15ec0340-33c7-4652-8f58-5bea3ff3216b/c42b29be-4f12-4eca-bb11-6a5bb7d0ca5d"
 storage_version_token = "1795718579477331"
 content_type = "text/csv"
+
+[[outputs]]
+id = "urpPf2pg3hTrhKd74NCTx"
+uri = "file://generated-artifacts/9wolf-baseline-npm-license-inventory.csv"
+type = "table"
+title = "9Wolf npm license inventory"
+description = "Exact Apache baseline dependency lock: all 1,431 package records with version and license metadata."
+logical_id = "3fb7d2c9-6226-4062-83ae-c1c7d874c33a"
+content_hash = "sha256:6a1203c969129f2f83985fc05b617fe4a6e76a5d890d508172400ce74b6d5a8f"
+size = 370385
+mtime_ms = 1795758420589
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/3fb7d2c9-6226-4062-83ae-c1c7d874c33a/d33e6e6d-6bed-4fc8-8727-2196ea91752c"
+storage_version_token = "1795758600658094"
+content_type = "text/csv"
+
+[[outputs]]
+id = "iZXmxoiKACoPWBypyyHZN"
+uri = "file://generated-artifacts/9wolf-android-maven-license-inventory.csv"
+type = "table"
+title = "9Wolf Android Maven license review"
+description = "Ten explicit Maven declarations, checked POM license statements, partial transitive metadata, and unresolved generated Gradle dependencies."
+logical_id = "c55e0c27-f32b-43c7-847e-5ca9cdee436f"
+content_hash = "sha256:0e43b7239c37286e471a7281243d823043ada63be4c0a3f3889d8cfeffdc212a"
+size = 7834
+mtime_ms = 1795758512881
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/c55e0c27-f32b-43c7-847e-5ca9cdee436f/4549e0fb-0726-4d2b-9ca7-2b9fa93f767c"
+storage_version_token = "1795758609666137"
+content_type = "text/csv"
+
+[[outputs]]
+id = "RbQ0FSSIn6HxaS46sRyCi"
+uri = "file://generated-artifacts/9wolf-native-binary-provenance.csv"
+type = "table"
+title = "9Wolf native binary provenance"
+description = "SHA-256, architecture, introducing commit, and unresolved source/license provenance for the two bundled ARM64 binaries."
+logical_id = "05a7ae6a-252a-437e-9f06-68f306e90a58"
+content_hash = "sha256:8d422a2af07367b557a285671c0cae734add5f70301dafdf23c49495dd8981c4"
+size = 1014
+mtime_ms = 1795758425113
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:c9ea42aa-aad5-4bd7-bfae-43c273e5f641/05a7ae6a-252a-437e-9f06-68f306e90a58/4edbf5a3-b6ac-4785-bbaf-27ce296fe653"
+storage_version_token = "1795758610977681"
+content_type = "text/csv"
