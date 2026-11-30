@@ -1,7 +1,7 @@
 import {useFocusEffect} from '@react-navigation/native';
-import {View, ScrollView, ToastAndroid, Linking, BackHandler, findNodeHandle} from 'react-native';
+import {View, ScrollView, ToastAndroid, BackHandler, findNodeHandle} from 'react-native';
 // import pkg from '../../../package.json';
-import React, {useState, useEffect, useRef, useCallback} from 'react';
+import React, {useState, useRef, useCallback} from 'react';
 import {settingsStorage} from '../../lib/storage';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import * as Application from 'expo-application';
@@ -24,6 +24,12 @@ import {
   clearLogs,
 } from '../../lib/logging/vegaLog';
 import {useRemoteStore} from '../../lib/remote/remoteStore';
+import {
+  getNinewolfReleaseApiUrl,
+  isNewerVersion,
+  selectNinewolfApkAsset,
+} from '../../lib/appUpdates';
+import {isNinewolfUpdateApk} from '../../lib/updateApk';
 
 const deletePartialFile = async (filePath: string) => {
   try {
@@ -80,6 +86,15 @@ const downloadUpdate = async (url: string, name: string) => {
       return;
     }
 
+    if (!(await isNinewolfUpdateApk(filePath))) {
+      await deletePartialFile(filePath);
+      ToastAndroid.show(
+        'Downloaded APK is not a 9Wolf app. Update blocked.',
+        ToastAndroid.LONG,
+      );
+      return;
+    }
+
     await notificationService.displayUpdateNotification({
       id: 'downloadComplete',
       title: 'Download Complete',
@@ -102,75 +117,83 @@ export const checkForUpdate = async (
 ) => {
   setUpdateLoading(true);
   try {
-    const res = await fetch(
-      'https://api.github.com/repos/vega-org/vega-app/releases/latest',
-    );
+    const repository =
+      Constants.expoConfig?.extra?.ninewolfUpdateRepository as
+        | string
+        | undefined;
+    const releaseApiUrl = getNinewolfReleaseApiUrl(repository);
+    if (!releaseApiUrl) {
+      if (showToast) {
+        ToastAndroid.show(
+          '9Wolf updates are not configured yet.',
+          ToastAndroid.SHORT,
+        );
+      }
+      return;
+    }
+
+    const res = await fetch(releaseApiUrl);
     if (res.status === 403 || res.status === 429) {
       ToastAndroid.show(
         'GitHub API rate limit exceeded. Please wait a few minutes before trying again.',
         ToastAndroid.LONG,
       );
-      setUpdateLoading(false);
       return;
     }
     if (!res.ok) {
       throw new Error(`GitHub release check failed with status ${res.status}`);
     }
     const data = await res.json();
-    if (!data?.tag_name) {
+    if (
+      !data?.tag_name ||
+      !Array.isArray(data.assets)
+    ) {
       throw new Error('Invalid release data received from GitHub');
     }
-    const localVersion = Application.nativeApplicationVersion;
-    const remoteVersion = Number(
-      data.tag_name.replace('v', '')?.split('.').join(''),
+    const apkAsset = selectNinewolfApkAsset(
+      data.assets,
+      repository as string,
+      isTV,
     );
-    if (compareVersions(localVersion || '', data.tag_name.replace('v', ''))) {
+    if (!apkAsset) {
+      if (showToast) {
+        ToastAndroid.show(
+          'No compatible 9Wolf APK is available in this release.',
+          ToastAndroid.LONG,
+        );
+      }
+      return;
+    }
+    const localVersion = Application.nativeApplicationVersion;
+    if (isNewerVersion(localVersion || '', data.tag_name)) {
       ToastAndroid.show('New update available', ToastAndroid.SHORT);
       showAppDialog({
         title: `Update v${localVersion} -> ${data.tag_name}`,
-        message: data.body,
+        message: typeof data.body === 'string' ? data.body : '',
         messageFormat: 'markdown',
         actions: [
           {label: 'Cancel'},
           {
-            label: 'Update',
+            label: autoDownload ? 'Update' : 'Download & verify',
             variant: 'primary',
-            onPress: () => {
-              const targetKeyword = isTV ? 'tv' : 'mobile';
-              const apkAsset =
-                data?.assets?.find(
-                  (asset: any) =>
-                    asset.name?.endsWith('.apk') &&
-                    asset.name?.toLowerCase().includes(targetKeyword),
-                ) ||
-                data?.assets?.find(
-                  (asset: any) =>
-                    asset.name?.endsWith('.apk') &&
-                    asset.name?.toLowerCase().includes('universal'),
-                ) ||
-                data?.assets?.find((asset: any) =>
-                  asset.name?.endsWith('.apk'),
-                );
-              return autoDownload && apkAsset
-                ? downloadUpdate(apkAsset.browser_download_url, apkAsset.name)
-                : Linking.openURL(data.html_url);
-            },
+            onPress: () =>
+              downloadUpdate(apkAsset.browser_download_url, apkAsset.name),
           },
         ],
       });
       console.log(
         'local version',
         localVersion,
-        'remote version',
-        remoteVersion,
+        'release version',
+        data.tag_name,
       );
     } else {
       showToast && ToastAndroid.show('App is up to date', ToastAndroid.SHORT);
       console.log(
         'local version',
         localVersion,
-        'remote version',
-        remoteVersion,
+        'release version',
+        data.tag_name,
       );
     }
   } catch (error) {
@@ -182,8 +205,9 @@ export const checkForUpdate = async (
       : 'Failed to check for update';
     ToastAndroid.show(msg, ToastAndroid.SHORT);
     console.log('Update error', error);
+  } finally {
+    setUpdateLoading(false);
   }
-  setUpdateLoading(false);
 };
 
 const About = ({navigation}: any) => {
@@ -191,7 +215,7 @@ const About = ({navigation}: any) => {
   const backRef = useRef<View>(null);
   const autoDownloadRef = useRef<View>(null);
   const [backHandle, setBackHandle] = useState<number | null>(null);
-  const [autoDownloadHandle, setAutoDownloadHandle] = useState<number | null>(null);
+  const [autoDownloadHandle, _setAutoDownloadHandle] = useState<number | null>(null);
   const [updateLoading, setUpdateLoading] = useState(false);
   const [autoDownload, setAutoDownload] = useState(
     settingsStorage.isAutoDownloadEnabled(),
@@ -322,7 +346,7 @@ const About = ({navigation}: any) => {
               />
               <SettingsSwitchRow
                 title="Check on startup"
-                description="Check upstream releases when 9Wolf opens"
+                description="Check 9Wolf releases when the app opens"
                 value={autoCheckUpdate}
                 onValueChange={next => {
                   setAutoCheckUpdate(next);
@@ -331,7 +355,7 @@ const About = ({navigation}: any) => {
               />
               <SettingsRow
                 title="Check for updates"
-                description="Compare this build with the latest release"
+                description="Compare this build with the latest 9Wolf release"
                 icon="update"
                 divider={false}
                 trailing={
@@ -383,37 +407,3 @@ const About = ({navigation}: any) => {
 };
 
 export default About;
-
-function compareVersions(localVersion: string, remoteVersion: string): boolean {
-  try {
-    // Split versions into arrays and convert to numbers
-    const local = localVersion.split('.').map(Number);
-    const remote = remoteVersion.split('.').map(Number);
-
-    // Compare major version
-    if (remote[0] > local[0]) {
-      return true;
-    }
-    if (remote[0] < local[0]) {
-      return false;
-    }
-
-    // Compare minor version
-    if (remote[1] > local[1]) {
-      return true;
-    }
-    if (remote[1] < local[1]) {
-      return false;
-    }
-
-    // Compare patch version
-    if (remote[2] > local[2]) {
-      return true;
-    }
-
-    return false;
-  } catch (error) {
-    console.error('Invalid version format');
-    return false;
-  }
-}

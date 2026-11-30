@@ -13,6 +13,7 @@ import RNApkInstaller from '@himanshu8443/react-native-apk-installer';
 import * as IntentLauncher from 'expo-intent-launcher';
 import * as FileSystem from 'expo-file-system/legacy';
 import type {DownloadSourceType} from '../zustand/downloadsStore';
+import {isNinewolfUpdateApk} from '../updateApk';
 
 type NotificationData = Record<string, string | number | object>;
 
@@ -502,6 +503,17 @@ class NotificationService {
     }
 
     const installRequest = (async () => {
+      const isValidNinewolfApk = await isNinewolfUpdateApk(apkPath);
+      if (!isValidNinewolfApk) {
+        await RNFS.unlink(apkPath).catch(() => undefined);
+        await this.displayUpdateNotification({
+          id: 'downloadComplete',
+          title: 'Update blocked',
+          body: 'This APK is not a verified 9Wolf update.',
+        });
+        return;
+      }
+
       try {
         let canInstall = await this.hasUnknownAppSourcesPermission();
         if (!canInstall) {

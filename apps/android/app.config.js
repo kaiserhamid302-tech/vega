@@ -16,6 +16,17 @@ const proxyApiUrl =
   process.env.EXPO_PUBLIC_PROXY_API_URL ||
   process.env.META_PROXY_URL ||
   '';
+const ninewolfUpdateRepository =
+  process.env.NINEWOLF_UPDATE_REPOSITORY?.trim() || '';
+if (
+  ninewolfUpdateRepository &&
+  (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(ninewolfUpdateRepository) ||
+    ninewolfUpdateRepository.toLowerCase() === 'vega-org/vega-app')
+) {
+  throw new Error(
+    'NINEWOLF_UPDATE_REPOSITORY must be a 9Wolf GitHub repository in owner/repo format.',
+  );
+}
 
 module.exports = () => {
   const IS_PLAYSTORE = process.env.APP_VARIANT === 'playstore';
@@ -224,6 +235,7 @@ module.exports = () => {
         hasFirebase: HAS_FIREBASE,
         isPlayStore: IS_PLAYSTORE,
         isTV: IS_TV,
+        ninewolfUpdateRepository,
         tmdbApiKey,
         proxyApiUrl,
       },
