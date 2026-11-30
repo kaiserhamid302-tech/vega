@@ -4,6 +4,8 @@ module.exports = {
     'node_modules/(?!((jest-)?react-native|@react-native(-community|-tvos)?)/)',
   ],
   moduleNameMapper: {
+    '^@expo/vector-icons/MaterialCommunityIcons$':
+      '<rootDir>/__mocks__/MaterialCommunityIcons.js',
     '^@expo/ui/jetpack-compose$':
       '<rootDir>/__mocks__/expo-ui-jetpack-compose.js',
     '^@expo/ui/jetpack-compose/modifiers$':

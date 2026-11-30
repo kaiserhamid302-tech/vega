@@ -1,4 +1,7 @@
-import {safePublicHttpUrl} from './iptvOrgService';
+import {
+  inferLiveTvStreamType,
+  safePublicHttpUrl,
+} from './iptvOrgService';
 import type {
   LiveTvChannel,
   LiveTvStream,
@@ -125,6 +128,7 @@ export const parseM3UPlaylist = (
     const stream: LiveTvStream = {
       id: `m3u:${stableHash(url)}`,
       url,
+      type: inferLiveTvStreamType(url),
       title: name,
     };
     const existing = channelMap.get(channelKey);

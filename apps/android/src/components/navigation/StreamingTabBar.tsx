@@ -1,3 +1,4 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
 import React, {useState} from 'react';
 import {
@@ -12,16 +13,19 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {settingsStorage} from '../../lib/storage';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from '../ui/Text';
-import {AnimatedTabIcon, type AnimatedTabIconName} from './AnimatedTabIcon';
 import {isTV} from '../../lib/tv/constants';
 import {useTVFocusBorderColor} from '../../lib/tv/useTVFocusBorderColor';
 
-const TAB_ICONS: Record<string, AnimatedTabIconName> = {
-  HomeStack: 'home',
-  SearchStack: 'search',
-  WatchListStack: 'watchlist',
+type TabIconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+
+const TAB_ICONS: Record<string, TabIconName> = {
+  HomeStack: 'home-variant',
+  MoviesStack: 'movie-open',
+  SeriesStack: 'television-classic',
+  AnimeStack: 'ninja',
+  LiveTvStack: 'television-play',
+  SearchStack: 'magnify',
   DownloadsStack: 'download',
-  SettingsStack: 'settings',
 };
 
 interface TabButtonProps {
@@ -29,7 +33,7 @@ interface TabButtonProps {
   routeName: string;
   isFocused: boolean;
   label: string;
-  icon: AnimatedTabIconName;
+  icon: TabIconName;
   accessibilityLabel?: string;
   isNavigationRail: boolean;
   showLabels: boolean;
@@ -50,6 +54,7 @@ const useRailFocusHandle = isTV
 
 const StreamingTabButton = ({
   routeKey,
+  routeName,
   isFocused,
   label,
   icon,
@@ -64,6 +69,7 @@ const StreamingTabButton = ({
   const railFocusHandle = useRailFocusHandle();
   const tabRef = React.useRef<View>(null);
   const [tabHandle, setTabHandle] = useState<number | null>(null);
+  const idleIconColor = routeName === 'LiveTvStack' ? colors.secondary : '#F3F1F4';
 
   if (isTV) {
     return (
@@ -99,29 +105,21 @@ const StreamingTabButton = ({
               style={{
                 alignItems: 'center',
                 backgroundColor: isFocused
-                  ? colors.secondaryContainer
+                  ? colors.primaryContainer
                   : focused
                     ? colors.surfaceContainerHighest
                     : 'transparent',
                 borderColor: focused ? focusBorderColor : 'transparent',
                 borderWidth: focused ? 2.5 : 0,
                 borderRadius: 16,
-                height: 34,
+                height: 38,
                 justifyContent: 'center',
-                overflow: 'hidden',
                 width: 58,
               }}>
-              <AnimatedTabIcon
+              <MaterialCommunityIcons
                 name={icon}
-                active={isFocused || focused}
-                color={
-                  isFocused
-                    ? colors.onSecondaryContainer
-                    : focused
-                      ? colors.onSurface
-                      : colors.onSurfaceVariant
-                }
-                size={24}
+                size={23}
+                color={isFocused || focused ? colors.primary : idleIconColor}
               />
             </View>
             {showLabels ? (
@@ -132,9 +130,7 @@ const StreamingTabButton = ({
                 numberOfLines={1}
                 style={{
                   color:
-                    isFocused || focused
-                      ? colors.onSurface
-                      : colors.onSurfaceVariant,
+                    isFocused || focused ? colors.primary : colors.onSurfaceVariant,
                   marginTop: 4,
                   textAlign: 'center',
                   fontWeight: focused ? '700' : isFocused ? '600' : '400',
@@ -153,58 +149,69 @@ const StreamingTabButton = ({
       key={routeKey}
       accessibilityRole="button"
       accessibilityState={isFocused ? {selected: true} : {}}
-      accessibilityLabel={accessibilityLabel}
-      activeOpacity={0.85}
+      accessibilityLabel={accessibilityLabel || label}
+      activeOpacity={0.82}
       onLongPress={onLongPress}
       onPress={onPress}
       style={{
         alignItems: 'center',
         flex: isNavigationRail ? undefined : 1,
-        height: isNavigationRail
-          ? showLabels
-            ? 72
-            : 56
-          : showLabels
-            ? 58
-            : 42,
+        height: isNavigationRail ? (showLabels ? 72 : 56) : showLabels ? 65 : 46,
         justifyContent: 'center',
-        minWidth: 48,
+        minWidth: isNavigationRail ? 48 : 0,
         width: isNavigationRail ? 88 : undefined,
+        paddingHorizontal: isNavigationRail ? 0 : 1,
       }}>
       <View
         pointerEvents="none"
         style={{
           alignItems: 'center',
-          backgroundColor: isFocused
-            ? colors.secondaryContainer
+          backgroundColor: isFocused && isNavigationRail
+            ? colors.primaryContainer
             : 'transparent',
-          borderRadius: 16,
-          height: 34,
+          borderRadius: 15,
+          height: 31,
           justifyContent: 'center',
-          overflow: 'hidden',
-          width: 58,
+          width: 42,
         }}>
-        <AnimatedTabIcon
+        <MaterialCommunityIcons
           name={icon}
-          active={isFocused}
-          color={
-            isFocused ? colors.onSecondaryContainer : colors.onSurfaceVariant
-          }
-          size={24}
+          size={21}
+          color={isFocused ? colors.primary : idleIconColor}
         />
       </View>
       {showLabels ? (
         <AppText
-          role={isFocused ? 'labelMediumEmphasized' : 'labelMedium'}
+          role={isFocused ? 'labelSmallEmphasized' : 'labelSmall'}
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.78}
           style={{
-            color: isFocused ? colors.onSurface : colors.onSurfaceVariant,
-            marginTop: 4,
+            color: isFocused ? colors.primary : '#EAE8EC',
+            marginTop: 3,
+            maxWidth: '100%',
             textAlign: 'center',
-            fontWeight: isFocused ? '600' : '400',
+            fontSize: 9.5,
+            fontWeight: isFocused ? '700' : '500',
           }}>
           {label}
         </AppText>
+      ) : null}
+      {isFocused && !isNavigationRail ? (
+        <View
+          pointerEvents="none"
+          style={{
+            backgroundColor: colors.primary,
+            borderRadius: 99,
+            height: 2,
+            marginTop: 3,
+            shadowColor: colors.primary,
+            shadowOffset: {width: 0, height: 0},
+            shadowOpacity: 0.9,
+            shadowRadius: 5,
+            width: 24,
+          }}
+        />
       ) : null}
     </TouchableOpacity>
   );
@@ -220,46 +227,63 @@ const StreamingTabBar = ({
   const {width: windowWidth, height: windowHeight} = useWindowDimensions();
   const isNavigationRail = isTV || Math.min(windowWidth, windowHeight) >= 600;
   const showLabels = settingsStorage.showTabBarLabels();
-  const bottomBarPadding = Math.max(insets.bottom, 8);
-  const activeTabKey = state.routes[state.index]?.key ?? null;
+  const activeRoute = state.routes[state.index];
+  const activeTabKey = activeRoute?.key ?? null;
+  const routes = state.routes.filter(route => TAB_ICONS[route.name]);
 
   React.useLayoutEffect(() => {
     if (isTV) useTVNavigationStore.getState().setActiveTabKey(activeTabKey);
   }, [activeTabKey]);
 
+  // Library and Settings remain available through the top-right app menu, not
+  // the seven-destination streaming navigation shown on Home and Live TV.
+  if (!activeRoute) return null;
+
   return (
     <View
       style={{
-        backgroundColor: colors.surfaceContainerHigh,
+        backgroundColor: '#000000',
         borderRightColor: isNavigationRail ? colors.outlineVariant : undefined,
         borderRightWidth: isNavigationRail ? StyleSheet.hairlineWidth : 0,
         height: isNavigationRail ? '100%' : undefined,
         paddingBottom: isNavigationRail
           ? Math.max(insets.bottom, 12)
-          : bottomBarPadding,
-        paddingLeft: isNavigationRail ? insets.left : 4,
-        paddingRight: 4,
-        paddingTop: isNavigationRail ? Math.max(insets.top, 16) : 6,
+          : Math.max(insets.bottom, 8),
+        paddingLeft: isNavigationRail ? insets.left : 7,
+        paddingRight: isNavigationRail ? 4 : 7,
+        paddingTop: isNavigationRail ? Math.max(insets.top, 16) : 5,
         width: isNavigationRail ? 96 + insets.left : undefined,
       }}>
       <View
         style={{
           alignItems: isNavigationRail ? 'center' : undefined,
+          backgroundColor: isNavigationRail ? 'transparent' : '#050506',
+          borderColor: isNavigationRail ? 'transparent' : colors.primary,
+          borderRadius: isNavigationRail ? 0 : 26,
+          borderWidth: isNavigationRail ? 0 : 1.4,
+          elevation: isNavigationRail ? 0 : 7,
           flex: isNavigationRail ? 1 : undefined,
           flexDirection: isNavigationRail ? 'column' : 'row',
-          gap: isNavigationRail ? 8 : undefined,
-          height: isNavigationRail ? undefined : showLabels ? 58 : 42,
+          gap: isNavigationRail ? 8 : 0,
+          height: isNavigationRail ? undefined : showLabels ? 72 : 52,
+          justifyContent: isNavigationRail ? undefined : 'space-between',
+          paddingHorizontal: isNavigationRail ? 0 : 2,
+          paddingVertical: isNavigationRail ? 0 : 3,
+          shadowColor: colors.primary,
+          shadowOffset: {width: 0, height: 0},
+          shadowOpacity: isNavigationRail ? 0 : 0.5,
+          shadowRadius: isNavigationRail ? 0 : 8,
         }}>
-        {state.routes.map((route, index) => {
+        {routes.map(route => {
           const descriptor = descriptors[route.key];
-          const focused = state.index === index;
+          const focused = activeTabKey === route.key;
           const label =
             typeof descriptor.options.tabBarLabel === 'string'
               ? descriptor.options.tabBarLabel
               : typeof descriptor.options.title === 'string'
                 ? descriptor.options.title
                 : route.name;
-          const icon = TAB_ICONS[route.name] ?? 'home';
+          const icon = TAB_ICONS[route.name];
 
           const onPress = () => {
             const event = navigation.emit({

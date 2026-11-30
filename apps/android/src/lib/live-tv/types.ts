@@ -3,6 +3,7 @@ export type LiveTvSourceKind = 'iptv-org' | 'custom';
 export interface LiveTvStream {
   id: string;
   url: string;
+  type?: string;
   title?: string;
   quality?: string;
   labels?: string[];

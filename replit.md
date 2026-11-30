@@ -40,6 +40,9 @@ The pinned upstream source is under the PolyForm Noncommercial License 1.0.0. Th
 
 ## Current scope and known gaps
 
-- Only the Android source is imported in the canonical `apps/android/` path. A separate Web app and Live TV feature have not been added.
+- Only the Android source is imported in the canonical `apps/android/` path; no separate Web app is included.
+- The Android app includes a red/green 9Wolf theme and seven main destinations. Movies, Series, and Anime browse sections from the selected upstream provider.
+- Live TV lists the public IPTV-org catalog and supports channel search, country/category/language filters, favorites, recent channels, catalog refresh, and one locally stored M3U playlist. IPTV-org describes user-submitted streams as publicly available but does not guarantee their licensing or regional availability. Users must only watch streams they are authorized to access.
+- Live TV playback is routed through the existing native player using a direct HLS/DASH/MP4 stream URL. It has not been verified on an Android device; some streams may be offline, region-restricted, or unsupported.
 - Provider functionality remains the upstream Vega implementation; provider sources and actual playback have not been tested in this environment.
-- Android launch, provider loading, and real playback still need testing on a physical Android device or when cloud simulators become available.
+- Android launch and real playback still need testing on a physical Android device or when cloud simulators become available.

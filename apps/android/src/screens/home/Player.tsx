@@ -881,7 +881,10 @@ const Player = ({route}: Props): React.JSX.Element => {
     activeEpisode,
     routeParams: route.params,
     provider: provider.value,
-    enabled: !route.params.localContent && localDecision === 'online',
+    enabled:
+      !route.params.localContent &&
+      !route.params.isLiveTv &&
+      localDecision === 'online',
     // Let the local loading overlay clear before provider work starts.
     // Receivers need online sources without loading a local player first.
     localPlaybackReady:
@@ -933,6 +936,7 @@ const Player = ({route}: Props): React.JSX.Element => {
   useEffect(() => {
     if (
       route.params.localContent ||
+      route.params.isLiveTv ||
       !syncReady ||
       !continueWatchingId ||
       !route.params.infoUrl ||
@@ -970,6 +974,7 @@ const Player = ({route}: Props): React.JSX.Element => {
     activeEpisode,
     continueWatchingId,
     route.params.infoUrl,
+    route.params.isLiveTv,
     route.params.localContent,
     route.params.poster?.background,
     route.params.poster?.poster,
@@ -987,6 +992,7 @@ const Player = ({route}: Props): React.JSX.Element => {
 
   const saveContinueWatchingProgress = useCallback(
     (position: number, duration: number) => {
+      if (route.params.isLiveTv) return;
       if (route.params.localContent) {
         const id = localContentId(route.params.infoUrl || '');
         if (id && activeEpisode?.link) useLocalContentStore.getState().savePlayback(id, activeEpisode.link, position, duration);
@@ -1022,6 +1028,7 @@ const Player = ({route}: Props): React.JSX.Element => {
       route.params.episodeList,
       route.params.localContent,
       route.params.infoUrl,
+      route.params.isLiveTv,
       updateContinueWatchingProgress,
     ],
   );

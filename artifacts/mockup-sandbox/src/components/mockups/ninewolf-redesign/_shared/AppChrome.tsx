@@ -9,7 +9,7 @@ import {
   Tv,
   UserRound,
 } from 'lucide-react';
-import './_group.css';
+import '../_group.css';
 
 const tabs = [
   { label: 'Home', icon: Home },

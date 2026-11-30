@@ -10,6 +10,9 @@ import './global.css';
 import Home from './screens/home/Home';
 import Info from './screens/home/Info';
 import Player from './screens/home/Player';
+import LiveTvScreen from './screens/live-tv/LiveTvScreen';
+import ProviderCategoryScreen from './screens/categories/ProviderCategoryScreen';
+import type {CategoryKind} from './screens/categories/types';
 import {getInitialVideoIntent, subscribeVideoIntent, setVideoIntentsEnabled, supportsVideoIntents, videoIntentPlayerParams, type VideoIntentPayload} from './lib/services/videoIntent';
 import Settings from './screens/settings/Settings';
 import Library from './screens/Library';
@@ -22,8 +25,10 @@ import {
   createNavigationContainerRef,
 } from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import {
+  createNativeStackNavigator,
+  type NativeStackScreenProps,
+} from '@react-navigation/native-stack';
 import 'react-native-reanimated';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import WebView from './screens/WebView';
@@ -136,6 +141,8 @@ export type RootStackParamList = {
     alwaysCast?: boolean;
     // Plays first, before online servers load (an unfinished download).
     initialStream?: Stream;
+    /** A direct public Live TV stream; do not query the active movie provider. */
+    isLiveTv?: boolean;
   };
 };
 
@@ -178,16 +185,29 @@ export type DownloadsStackParamList = {
 
 export type TabStackParamList = {
   HomeStack: undefined;
+  MoviesStack: undefined;
+  SeriesStack: undefined;
+  AnimeStack: undefined;
+  LiveTvStack: undefined;
   SearchStack: undefined;
   WatchListStack: undefined;
   DownloadsStack: undefined;
   SettingsStack: undefined;
 };
+
+type CategoryStackParamList = {
+  Category: {kind: CategoryKind};
+  Info: HomeStackParamList['Info'];
+  ScrollList: HomeStackParamList['ScrollList'];
+  Webview: HomeStackParamList['Webview'];
+};
+
 const Tab = createBottomTabNavigator<TabStackParamList>();
 // Navigators and their screen components live at module scope. Created inside
 // App, every App render made new component types and remounted all tabs.
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const CategoryStack = createNativeStackNavigator<CategoryStackParamList>();
 const SearchStack = createNativeStackNavigator<SearchStackParamList>();
 const WatchListStack = createNativeStackNavigator<WatchListStackParamList>();
 const DownloadsStack = createNativeStackNavigator<DownloadsStackParamList>();
@@ -286,10 +306,10 @@ const navigationTheme = {
   colors: {
     background: 'transparent',
     card: 'black',
-    primary: '#E4E4E4',
+    primary: '#FF1744',
     text: 'white',
     border: 'black',
-    notification: '#E4E4E4',
+    notification: '#43E07A',
   },
 } as const;
 
@@ -324,39 +344,15 @@ const logScreenView = async () => {
   } catch {}
 };
 
-type TabIconProps = {focused: boolean; color: string; size: number};
-type TabIconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
-
-const makeTabIcon =
-  (focusedName: TabIconName, unfocusedName: TabIconName) =>
-  ({focused, color, size}: TabIconProps) => (
-    <MaterialCommunityIcons
-      name={focused ? focusedName : unfocusedName}
-      color={color}
-      size={size}
-    />
-  );
-
-const homeTabOptions = {
-  title: 'Home',
-  tabBarIcon: makeTabIcon('home-variant', 'home-variant-outline'),
-};
-const searchTabOptions = {
-  title: 'Search',
-  tabBarIcon: makeTabIcon('magnify', 'magnify'),
-};
-const watchListTabOptions = {
-  title: 'Library',
-  tabBarIcon: makeTabIcon('bookmark', 'bookmark-outline'),
-};
-const downloadsTabOptions = {
-  title: 'Downloads',
-  tabBarIcon: makeTabIcon('download', 'download-outline'),
-};
-const settingsTabOptions = {
-  title: 'Settings',
-  tabBarIcon: makeTabIcon('cog', 'cog-outline'),
-};
+const homeTabOptions = {title: 'Home'};
+const moviesTabOptions = {title: 'Movies'};
+const seriesTabOptions = {title: 'Series'};
+const animeTabOptions = {title: 'Anime'};
+const liveTvTabOptions = {title: 'Live TV'};
+const searchTabOptions = {title: 'Search'};
+const watchListTabOptions = {title: 'Library'};
+const downloadsTabOptions = {title: 'Download'};
+const settingsTabOptions = {title: 'Settings'};
 
 const renderTabBar = (props: React.ComponentProps<typeof StreamingTabBar>) => (
   <StreamingTabBar {...props} />
@@ -387,6 +383,50 @@ function SearchStackScreen() {
       <HomeStack.Screen name="Webview" component={WebView} />
     </SearchStack.Navigator>
   );
+}
+
+function CategoryPage({
+  route,
+}: NativeStackScreenProps<CategoryStackParamList, 'Category'>) {
+  return <ProviderCategoryScreen kind={route.params.kind} />;
+}
+
+function CategoryStackScreen({kind}: {kind: CategoryKind}) {
+  return (
+    <CategoryStack.Navigator
+      screenListeners={navigationWorkListeners}
+      screenOptions={stackScreenOptions}>
+      <CategoryStack.Screen
+        name="Category"
+        component={CategoryPage}
+        initialParams={{kind}}
+      />
+      <CategoryStack.Screen
+        name="Info"
+        component={Info as React.ComponentType<any>}
+      />
+      <CategoryStack.Screen
+        name="ScrollList"
+        component={ScrollList as React.ComponentType<any>}
+      />
+      <CategoryStack.Screen
+        name="Webview"
+        component={WebView as React.ComponentType<any>}
+      />
+    </CategoryStack.Navigator>
+  );
+}
+
+function MoviesStackScreen() {
+  return <CategoryStackScreen kind="movies" />;
+}
+
+function SeriesStackScreen() {
+  return <CategoryStackScreen kind="series" />;
+}
+
+function AnimeStackScreen() {
+  return <CategoryStackScreen kind="anime" />;
 }
 
 function WatchListStackScreen() {
@@ -496,6 +536,26 @@ function TabStack() {
         name="HomeStack"
         component={HomeStackScreen}
         options={homeTabOptions}
+      />
+      <Tab.Screen
+        name="MoviesStack"
+        component={MoviesStackScreen}
+        options={moviesTabOptions}
+      />
+      <Tab.Screen
+        name="SeriesStack"
+        component={SeriesStackScreen}
+        options={seriesTabOptions}
+      />
+      <Tab.Screen
+        name="AnimeStack"
+        component={AnimeStackScreen}
+        options={animeTabOptions}
+      />
+      <Tab.Screen
+        name="LiveTvStack"
+        component={LiveTvScreen}
+        options={liveTvTabOptions}
       />
       <Tab.Screen
         name="SearchStack"

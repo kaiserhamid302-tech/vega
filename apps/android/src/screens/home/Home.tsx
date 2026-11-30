@@ -7,6 +7,7 @@ import {
 } from '../../lib/performance/idleWork';
 import {RefreshControl, ScrollView, View, Modal, Pressable} from 'react-native';
 import {FlashList} from '@shopify/flash-list';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Slider from '../../components/Slider';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
@@ -21,10 +22,12 @@ import {
   clearHeroCache,
 } from '../../lib/hooks/useHomePageData';
 import ProviderDrawer from '../../components/ProviderDrawer';
+import AppMenu from '../../components/navigation/AppMenu';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {HomeStackParamList} from '../../App';
+import {HomeStackParamList, TabStackParamList} from '../../App';
 import {Drawer} from 'react-native-drawer-layout';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {Post} from '../../lib/providers/types';
 import Tutorial from '../../components/Touturial';
 import {QueryErrorBoundary} from '../../components/ErrorBoundary';
@@ -60,7 +63,7 @@ const homeRowType = (row: HomeRow) =>
 // ready so fast D-pad presses do not run past the rendered content.
 const HOME_DRAW_DISTANCE = isTV ? 800 : 250;
 
-const Home = ({}: Props) => {
+const Home = ({navigation}: Props) => {
   const colors = useM3Colors();
   const isFocused = useIsFocused();
   const [statusBarScrimVisible, setStatusBarScrimVisible] = useState(false);
@@ -68,6 +71,7 @@ const Home = ({}: Props) => {
   // Keep Home controls/hero paused until the closing slide completes.
   const [drawerSceneActive, setDrawerSceneActive] = useState(false);
   const [manualRefreshing, setManualRefreshing] = useState(false);
+  const [isAppMenuOpen, setIsAppMenuOpen] = useState(false);
   const [isAtTop, setIsAtTop] = useState(true);
   const [heroVisible, setHeroVisible] = useState(true);
   const showContinueWatching = useNavigationPreferencesStore(
@@ -81,6 +85,8 @@ const Home = ({}: Props) => {
   );
 
   const provider = useContentStore(state => state.provider);
+  const tabNavigation =
+    navigation?.getParent<BottomTabNavigationProp<TabStackParamList>>();
   const pendingProvider = React.useRef<ProviderExtension | null>(null);
   const selectProvider = useCallback((item: ProviderExtension) => {
     pendingProvider.current = item;
@@ -279,10 +285,71 @@ const Home = ({}: Props) => {
     installedProviders.length === 0 ||
     !provider?.value
   ) {
-    return <ScrollView contentContainerStyle={{flexGrow: 1, paddingTop: isTV ? 12 : 32}}>
-      {showContinueWatching && <ContinueWatching localOnly />}
-      <View style={{flex: 1, minHeight: 400}}><Tutorial /></View>
-    </ScrollView>;
+    return (
+      <View style={{backgroundColor: colors.background, flex: 1}}>
+        <View
+          style={{
+            alignItems: 'center',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            paddingHorizontal: 16,
+            paddingTop: isTV ? 12 : 10,
+          }}>
+          <View style={{alignItems: 'center', flexDirection: 'row', gap: 8}}>
+            <View
+              style={{
+                alignItems: 'center',
+                backgroundColor: '#FF1744',
+                borderRadius: 10,
+                height: 34,
+                justifyContent: 'center',
+                width: 34,
+              }}>
+              <AppText role="titleMediumEmphasized" style={{color: '#FFFFFF'}}>
+                9
+              </AppText>
+            </View>
+            <AppText role="titleLargeEmphasized" style={{color: '#FFFFFF'}}>
+              9Wolf
+            </AppText>
+          </View>
+          <Pressable
+            accessibilityLabel="Open app menu"
+            accessibilityRole="button"
+            onPress={() => setIsAppMenuOpen(true)}
+            style={{
+              alignItems: 'center',
+              backgroundColor: '#171719',
+              borderColor: '#312B31',
+              borderRadius: 999,
+              borderWidth: 1,
+              height: 42,
+              justifyContent: 'center',
+              width: 42,
+            }}>
+            <MaterialCommunityIcons name="menu" size={22} color="#FFFFFF" />
+          </Pressable>
+        </View>
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingTop: isTV ? 12 : 16,
+          }}>
+          {showContinueWatching && <ContinueWatching localOnly />}
+          <View style={{flex: 1, minHeight: 400}}>
+            <Tutorial />
+          </View>
+        </ScrollView>
+        {isAppMenuOpen ? (
+          <AppMenu
+            visible
+            onClose={() => setIsAppMenuOpen(false)}
+            onOpenLibrary={() => tabNavigation?.navigate('WatchListStack')}
+            onOpenSettings={() => tabNavigation?.navigate('SettingsStack')}
+          />
+        ) : null}
+      </View>
+    );
   }
 
   return (
@@ -347,6 +414,7 @@ const Home = ({}: Props) => {
                   <HeroOptimized
                     isDrawerOpen={isTV ? isDrawerOpen : drawerSceneActive}
                     isVisible={heroVisible}
+                    onOpenAppMenu={() => setIsAppMenuOpen(true)}
                     onOpenDrawer={openDrawer}
                   />
                   {showContinueWatching && <ContinueWatching />}
@@ -389,6 +457,15 @@ const Home = ({}: Props) => {
                 />
               </View>
             </Modal>
+          ) : null}
+          {isAppMenuOpen ? (
+            <AppMenu
+              visible
+              onClose={() => setIsAppMenuOpen(false)}
+              onOpenLibrary={() => tabNavigation?.navigate('WatchListStack')}
+              onOpenSettings={() => tabNavigation?.navigate('SettingsStack')}
+              onOpenProviders={disableDrawer ? undefined : openDrawer}
+            />
           ) : null}
         </View>
       </GestureHandlerRootView>

@@ -5,29 +5,39 @@ import {getMaterialColors} from '@expo/ui/jetpack-compose';
 import {M3_COLOR_ROLES, roleToCssVar} from './colors';
 import {
   createCoherentAccentRoles,
-  DEFAULT_SEED,
   LEGACY_NEUTRAL_SURFACE_ROLES,
 } from './seeds';
 import {M3HostThemeContext, M3PaletteContext} from './M3PaletteContext';
 import useThemeStore from '../lib/zustand/themeStore';
 
-export const FIXED_THEME_PRIMARY = '#E4E4E4';
+export const FIXED_THEME_PRIMARY = '#FF1744';
+export const FIXED_THEME_SECONDARY = '#43E07A';
 
 export const M3ThemeProvider = ({children}: {children: React.ReactNode}) => {
   const primary = useThemeStore(state => state.primary);
   const source = useThemeStore(state => state.source);
+  const effectivePrimary = source === 'custom' ? primary : FIXED_THEME_PRIMARY;
   const palette = useMemo(() => {
     const generatedPalette = getMaterialColors({
       scheme: 'dark',
-      ...(source === 'custom' ? {seedColor: primary} : {}),
+      ...(source === 'custom' ? {seedColor: effectivePrimary} : {}),
     });
-    const customAccentRoles =
-      source === 'custom' && primary.toUpperCase() === DEFAULT_SEED
-        ? createCoherentAccentRoles(DEFAULT_SEED)
+    const brandAccentRoles =
+      source === 'custom'
+        ? createCoherentAccentRoles(effectivePrimary)
         : {};
+    const greenAccentRoles = createCoherentAccentRoles(FIXED_THEME_SECONDARY);
     return {
       ...generatedPalette,
-      ...customAccentRoles,
+      ...brandAccentRoles,
+      secondary: greenAccentRoles.secondary,
+      onSecondary: greenAccentRoles.onSecondary,
+      secondaryContainer: greenAccentRoles.secondaryContainer,
+      onSecondaryContainer: greenAccentRoles.onSecondaryContainer,
+      secondaryFixed: greenAccentRoles.secondaryFixed,
+      secondaryFixedDim: greenAccentRoles.secondaryFixedDim,
+      onSecondaryFixed: greenAccentRoles.onSecondaryFixed,
+      onSecondaryFixedVariant: greenAccentRoles.onSecondaryFixedVariant,
       ...LEGACY_NEUTRAL_SURFACE_ROLES,
       background: '#000000',
       onBackground: '#F2F2F2',
@@ -36,13 +46,13 @@ export const M3ThemeProvider = ({children}: {children: React.ReactNode}) => {
       outline: '#909090',
       outlineVariant: '#454545',
     } as const;
-  }, [primary, source]);
+  }, [effectivePrimary, source]);
   const hostTheme = useMemo(
     () => ({
       colorScheme: 'dark' as const,
-      ...(source === 'custom' ? {seedColor: primary} : {}),
+      ...(source === 'custom' ? {seedColor: effectivePrimary} : {}),
     }),
-    [primary, source],
+    [effectivePrimary, source],
   );
 
   const style = useMemo(() => {

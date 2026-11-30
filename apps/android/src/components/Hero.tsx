@@ -56,7 +56,8 @@ import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 interface HeroProps {
   isDrawerOpen: boolean;
   isVisible?: boolean;
-  onOpenDrawer: () => void;
+  onOpenAppMenu?: () => void;
+  onOpenDrawer?: () => void;
 }
 
 const IMAGE_COLOR_FALLBACK = '#FFFFFF';
@@ -196,7 +197,12 @@ const HeroTopButton = React.forwardRef<
 );
 
 const Hero = memo(
-  ({isDrawerOpen, isVisible = true, onOpenDrawer}: HeroProps) => {
+  ({
+    isDrawerOpen,
+    isVisible = true,
+    onOpenAppMenu,
+    onOpenDrawer,
+  }: HeroProps) => {
     const colors = useM3Colors();
     const insets = useSafeAreaInsets();
     const [logoFailed, setLogoFailed] = useState(false);
@@ -575,37 +581,98 @@ const Hero = memo(
             style={{
               alignItems: 'center',
               flexDirection: 'row',
-              justifyContent: 'space-between',
+              gap: 8,
               left: isTV ? 24 : 16,
               position: 'absolute',
               right: isTV ? 48 : 16,
               top: insets.top + (isTV ? 16 : 6),
               zIndex: 30,
+              backgroundColor: 'rgba(5, 5, 7, 0.76)',
+              borderColor: 'rgba(255, 255, 255, 0.12)',
+              borderRadius: 28,
+              borderWidth: 1,
+              paddingHorizontal: 8,
+              paddingVertical: 6,
             }}>
+            <View
+              style={{
+                alignItems: 'center',
+                flexDirection: 'row',
+                gap: 7,
+                minWidth: isTV ? 116 : 76,
+              }}>
+              <View
+                style={{
+                  alignItems: 'center',
+                  backgroundColor: '#FF1744',
+                  borderRadius: 11,
+                  height: 34,
+                  justifyContent: 'center',
+                  width: 34,
+                }}>
+                <AppText
+                  role="titleMediumEmphasized"
+                  style={{color: '#FFFFFF', fontWeight: '900'}}>
+                  9
+                </AppText>
+              </View>
+              <AppText
+                role="titleMediumEmphasized"
+                numberOfLines={1}
+                style={{color: '#FFFFFF', letterSpacing: -0.4}}>
+                9Wolf
+              </AppText>
+            </View>
+            <TVFocusable
+              ref={searchRef}
+              onLayout={updateSearchNode}
+              accessibilityRole="button"
+              accessibilityLabel="Search titles"
+              nextFocusRight={hamburgerNode ?? undefined}
+              nextFocusDown={watchNowNode ?? undefined}
+              nextFocusUp={searchNode ?? undefined}
+              onPress={() => setSearchActive(true)}
+              focusScale={1.03}
+              style={{
+                alignItems: 'center',
+                backgroundColor: 'rgba(35, 35, 40, 0.88)',
+                borderColor: 'rgba(255, 255, 255, 0.22)',
+                borderRadius: 999,
+                borderWidth: 1,
+                flex: 1,
+                flexDirection: 'row',
+                gap: 8,
+                height: 41,
+                paddingHorizontal: 10,
+              }}>
+              {({focused}) => (
+                <>
+                  <MaterialCommunityIcons
+                    name="magnify"
+                    size={20}
+                    color={focused ? '#FFFFFF' : colors.primary}
+                  />
+                  <AppText
+                    role="bodyMedium"
+                    numberOfLines={1}
+                    style={{color: '#E5E3E7', flex: 1}}>
+                    Search titles
+                  </AppText>
+                </>
+              )}
+            </TVFocusable>
             <HeroTopButton
               ref={hamburgerRef}
               onLayout={updateHamburgerNode}
               icon="menu"
-              iconColor={searchButtonColor}
-              label="Open provider drawer"
+              iconColor={colors.primary}
+              label="Open app menu"
               disabled={isDrawerOpen}
               hasTVPreferredFocus={isTV && !isDrawerOpen}
-              nextFocusRight={searchNode ?? undefined}
+              nextFocusLeft={searchNode ?? undefined}
               nextFocusDown={watchNowNode ?? undefined}
               nextFocusUp={hamburgerNode ?? undefined}
-              onPress={onOpenDrawer}
-            />
-            <HeroTopButton
-              ref={searchRef}
-              onLayout={updateSearchNode}
-              icon="magnify"
-              iconColor={searchButtonColor}
-              label={`Search in ${provider.display_name}`}
-              nextFocusLeft={hamburgerNode ?? undefined}
-              nextFocusRight={searchNode ?? undefined}
-              nextFocusDown={watchNowNode ?? undefined}
-              nextFocusUp={searchNode ?? undefined}
-              onPress={() => setSearchActive(true)}
+              onPress={onOpenAppMenu || onOpenDrawer || (() => {})}
             />
           </TVFocusGuide>
 

@@ -55,6 +55,24 @@ const stringList = (value: unknown): string[] =>
       )
     : [];
 
+export const inferLiveTvStreamType = (value: string): string => {
+  try {
+    const pathname = new URL(value).pathname.toLowerCase();
+    if (pathname.endsWith('.mpd')) return 'mpd';
+    if (pathname.endsWith('.mp4')) return 'mp4';
+    if (
+      pathname.endsWith('.m3u8') ||
+      pathname.endsWith('.m3u') ||
+      !pathname.includes('.')
+    ) {
+      return 'm3u8';
+    }
+  } catch {
+    // The caller already validates the URL before asking for its type.
+  }
+  return 'm3u8';
+};
+
 export const safePublicHttpUrl = (value: unknown): string | undefined => {
   const raw = stringValue(value);
   if (!raw) return undefined;
@@ -138,6 +156,7 @@ export const buildLiveTvCatalog = (
     streams.push({
       id: `${channelId}:${index}`,
       url,
+      type: inferLiveTvStreamType(url),
       title: stringValue(row.title),
       quality: stringValue(row.quality),
       labels: stringList(row.labels),

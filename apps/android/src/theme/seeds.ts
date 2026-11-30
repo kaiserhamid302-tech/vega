@@ -103,6 +103,7 @@ export const LEGACY_NEUTRAL_SURFACE_ROLES = {
  * full Material 3 palette, so every option yields usable contrast in dark mode.
  */
 export const M3_SEEDS: SeedOption[] = [
+  {name: '9Wolf Red', color: '#FF1744'},
   {name: 'White', color: DEFAULT_SEED},
   {name: 'Tomato', color: '#FF6347'},
   {name: 'Gray', color: '#9E9E9E'},
