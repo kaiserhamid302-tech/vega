@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g fill="none" stroke="#FF6347" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M410 282 360 224M614 282l50-58" stroke-width="34"/>
+    <rect x="204" y="292" width="616" height="506" rx="104" stroke-width="46"/>
+  </g>
+  <text x="512" y="628" text-anchor="middle" fill="#FFFFFF" font-family="DejaVu Sans, Arial, sans-serif" font-size="236" font-weight="700" letter-spacing="-14">9W</text>
+</svg>

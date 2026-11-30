@@ -7,7 +7,7 @@ export const FLAGS = {
 
 export const themes: {name: string; color: string}[] = [
   {
-    name: 'Vega',
+    name: '9Wolf',
     color: '#FF6347',
   },
   {

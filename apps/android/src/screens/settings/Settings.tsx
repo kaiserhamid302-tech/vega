@@ -263,7 +263,7 @@ const Settings = ({navigation}: Props) => {
       showAppDialog({
         title: 'Restore backup?',
         message:
-          `This restores ${[backup.settings !== undefined && 'settings', backup.library !== undefined && 'library', backup.providers !== undefined && 'providers'].filter(Boolean).join(', ')}. Sections absent from the backup stay unchanged. Vega will restart after restoring.`,
+          `This restores ${[backup.settings !== undefined && 'settings', backup.library !== undefined && 'library', backup.providers !== undefined && 'providers'].filter(Boolean).join(', ')}. Sections absent from the backup stay unchanged. 9Wolf will restart after restoring.`,
         actions: [
           {label: 'Cancel'},
           {
@@ -291,7 +291,7 @@ const Settings = ({navigation}: Props) => {
     showAppDialog({
       title: 'Erase all local data?',
       message:
-        'This permanently erases every Vega MMKV store, including settings, installed provider data, Library, Continue watching, download records, and cached state. This cannot be undone. Downloaded media files on disk are not deleted.',
+        'This permanently erases all 9Wolf app data, including settings, installed provider data, Library, Continue watching, download records, and cached state. This cannot be undone. Downloaded media files on disk are not deleted.',
       variant: 'error',
       actions: [
         {label: 'Cancel'},
@@ -471,7 +471,7 @@ const Settings = ({navigation}: Props) => {
             <AnimatedSection delay={400}>
               <SettingsSection title="About">
                 <SettingsRow
-                  title="About Vega"
+                  title="About 9Wolf"
                   icon="information-outline"
                   onPress={() => navigation.navigate('About')}
                 />

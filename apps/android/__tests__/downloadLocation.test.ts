@@ -55,13 +55,13 @@ describe('Android SAF download location', () => {
     ).toBeNull();
   });
 
-  it('uses Vega app storage by default on TV without opening SAF', async () => {
+  it('uses 9Wolf app storage by default on TV without opening SAF', async () => {
     (Platform as any).isTV = true;
     const location = parseDownloadLocation(null);
     expect(location).toEqual({
       type: 'path',
-      path: '/app-files/Vega Downloads',
-      label: 'Vega app storage',
+      path: '/app-files/9Wolf Downloads',
+      label: '9Wolf app storage',
     });
     expect(parseDownloadLocation('/old/phone/downloads')).toEqual(location);
     await expect(ensureDownloadLocationAccess(location)).resolves.toEqual(location);

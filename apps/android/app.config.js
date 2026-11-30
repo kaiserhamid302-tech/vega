@@ -29,7 +29,7 @@ module.exports = () => {
       [
         'expo-camera',
         {
-          cameraPermission: 'Allow Vega to scan receiver QR codes.',
+          cameraPermission: 'Allow 9Wolf to scan receiver QR codes.',
           recordAudioAndroid: false,
         },
       ],

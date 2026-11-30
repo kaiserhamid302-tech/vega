@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="146" viewBox="0 0 200 146">
+  <g fill="none" stroke="#FF6347" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 45 38 30M83 45l11-15" stroke-width="5"/>
+    <rect x="25" y="43" width="83" height="68" rx="14" stroke-width="6"/>
+    <path d="m58 65 20 12-20 12z" stroke-width="5"/>
+  </g>
+  <text x="115" y="91" fill="#FFFFFF" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-1.5">9Wolf</text>
+</svg>

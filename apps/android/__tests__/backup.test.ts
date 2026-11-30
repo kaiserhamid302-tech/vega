@@ -140,7 +140,7 @@ describe('backup', () => {
 
     const backup = createBackup();
 
-    expect(backup.app).toBe('vega');
+    expect(backup.app).toBe('9wolf');
     expect(backup.version).toBe(BACKUP_VERSION);
     expect(backup.settings).toEqual({
       hapticFeedback: false,
@@ -295,16 +295,22 @@ describe('backup', () => {
     expect(mockValues.has('hapticFeedback')).toBe(false);
   });
 
-  it('rejects files that are not a Vega backup', () => {
-    expect(() => parseBackup('not json')).toThrow('not a Vega backup');
+  it('rejects files that are not a 9Wolf backup', () => {
+    expect(() => parseBackup('not json')).toThrow('valid 9Wolf backup');
     expect(() => parseBackup('{"app":"other","version":1}')).toThrow(
-      'not a Vega backup',
+      'valid 9Wolf backup',
     );
     expect(() =>
       parseBackup(JSON.stringify({app: 'vega', version: BACKUP_VERSION + 1})),
     ).toThrow('newer version');
     expect(() =>
       parseBackup(JSON.stringify({app: 'vega', version: BACKUP_VERSION})),
+    ).toThrow('incomplete');
+  });
+
+  it('continues to import older Vega backups', () => {
+    expect(
+      () => parseBackup(JSON.stringify({app: 'vega', version: BACKUP_VERSION})),
     ).toThrow('incomplete');
   });
 });

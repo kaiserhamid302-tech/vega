@@ -100,7 +100,7 @@ type SettingValue = boolean | string | number | string[];
 
 export interface VegaBackup {
   library?: LibraryBackup;
-  app: 'vega';
+  app: '9wolf' | 'vega';
   version: number;
   createdAt: string;
   settings?: Record<string, SettingValue>;
@@ -202,7 +202,7 @@ export function createBackup(selection: BackupSelection = ALL_SECTIONS): VegaBac
 
   return {
     ...(selection.library ? {library: createLibraryBackup()} : {}),
-    app: 'vega',
+    app: '9wolf',
     version: BACKUP_VERSION,
     createdAt: new Date().toISOString(),
     ...(selection.settings ? {settings} : {}),
@@ -228,13 +228,16 @@ export const parseBackup = (text: string): VegaBackup => {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('This file is not a Vega backup');
+    throw new Error('This file is not a valid 9Wolf backup');
   }
-  if (data?.app !== 'vega' || typeof data.version !== 'number') {
-    throw new Error('This file is not a Vega backup');
+  if (
+    (data?.app !== '9wolf' && data?.app !== 'vega') ||
+    typeof data.version !== 'number'
+  ) {
+    throw new Error('This file is not a valid 9Wolf backup');
   }
   if (data.version > BACKUP_VERSION) {
-    throw new Error('This backup was made by a newer version of Vega');
+    throw new Error('This backup was made by a newer version of 9Wolf');
   }
   const {settings, providers, library} = data;
   const settingsValid = settings !== undefined && settings !== null &&
@@ -300,7 +303,7 @@ export const restoreBackup = (backup: VegaBackup): void => {
 };
 
 const getBackupFileName = () =>
-  `vega-backup-${new Date().toISOString().slice(0, 10)}`;
+  `9wolf-backup-${new Date().toISOString().slice(0, 10)}`;
 
 /**
  * Saves a single backup document without requesting access to its whole folder.

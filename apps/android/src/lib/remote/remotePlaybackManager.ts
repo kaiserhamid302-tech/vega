@@ -325,7 +325,7 @@ class RemotePlaybackManager {
     catch(error){
       if(this.activePayload===payload&&useRemoteStore.getState().connectedDevice?.id===device.id){
         useRemoteStore.getState().setStatus('error');
-        useRemoteStore.getState().setErrorMessage(error instanceof Error?error.message:'Vega Cast playback failed');
+        useRemoteStore.getState().setErrorMessage(error instanceof Error?error.message:'9Wolf Cast playback failed');
       }
       throw error;
     }
@@ -1035,7 +1035,7 @@ class RemotePlaybackManager {
       await this.awaitPlaybackOperation(
         remoteDeliveryService
           .startForegroundService({
-            title: payload.title || 'Vega Media',
+            title: payload.title || '9Wolf Media',
             subtitle: targetSubtitle,
             artwork: payload.artwork,
             isPlaying: true,
@@ -1433,7 +1433,7 @@ class RemotePlaybackManager {
           : {}),
         mediaTracks: mediaTracks.length > 0 ? mediaTracks : undefined,
         metadata: {
-          title: payload.title || 'Vega Media',
+          title: payload.title || '9Wolf Media',
           subtitle: payload.subtitle || undefined,
           images: hasValidArtwork ? [{url: payload.artwork!}] : undefined,
           type: 'generic',
@@ -1575,7 +1575,7 @@ class RemotePlaybackManager {
                   this.loadOnDlna(
                     device,
                     prep.streamUrl,
-                    this.activePayload.title || 'Vega Playback',
+                    this.activePayload.title || '9Wolf Playback',
                     newSubUrl,
                     prep.timelineOffsetSeconds || 0,
                     prep.durationSeconds || this.sourceDuration,
@@ -1612,7 +1612,7 @@ class RemotePlaybackManager {
                   this.loadOnDlna(
                     device,
                     this.activePlayUrl,
-                    this.activePayload?.title || 'Vega Playback',
+                    this.activePayload?.title || '9Wolf Playback',
                     newSubUrl,
                     previousOffset,
                     this.sourceDuration,
@@ -1655,7 +1655,7 @@ class RemotePlaybackManager {
                   this.loadOnDlna(
                     device,
                     previousPlayUrl,
-                    this.activePayload?.title || 'Vega Playback',
+                    this.activePayload?.title || '9Wolf Playback',
                     restoredSubUrl,
                     previousOffset,
                     previousDuration,

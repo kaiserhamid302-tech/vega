@@ -310,9 +310,9 @@ describe('download destination service', () => {
     ).rejects.toThrow('SAF download location is required');
   });
 
-  it('moves a TV download into Vega app storage', async () => {
+  it('moves a TV download into 9Wolf app storage', async () => {
     (Platform as any).isTV = true;
-    expect(getTVDefaultDownloadLocation().path).toBe('/app-files/Vega Downloads');
+    expect(getTVDefaultDownloadLocation().path).toBe('/app-files/9Wolf Downloads');
     const stagingDirectory = getDownloadStagingDirectory('movie');
     const stagingPath = `${stagingDirectory}/movie.mp4.part`;
     mockDirectories.add(stagingDirectory);
@@ -322,8 +322,8 @@ describe('download destination service', () => {
       downloadId: 'movie',
       location: {
         type: 'path',
-        path: '/app-files/Vega Downloads',
-        label: 'Vega app storage',
+        path: '/app-files/9Wolf Downloads',
+        label: '9Wolf app storage',
       },
       stagingPath,
       fileName: 'movie',
@@ -332,7 +332,7 @@ describe('download destination service', () => {
     });
 
     expect(output).toEqual({
-      filePath: '/app-files/Vega Downloads/Example Show/Season 1/movie.mp4',
+      filePath: '/app-files/9Wolf Downloads/Example Show/Season 1/movie.mp4',
       size: 2048,
     });
     expect(mockFiles.has(stagingPath)).toBe(false);

@@ -217,7 +217,7 @@ const DownloadedFileDetails = ({navigation, route}: DownloadedDetailsProps) => {
         poster: metadata.poster,
         background: metadata.background,
       },
-      providerValue: item.provider || metadata.provider || 'vega',
+      providerValue: item.provider || metadata.provider || '9Wolf',
       infoUrl: item.infoUrl || metadata.infoUrl,
       alwaysCast: !isTV && settingsStorage.isAlwaysCastMode(),
     });
@@ -241,7 +241,7 @@ const DownloadedFileDetails = ({navigation, route}: DownloadedDetailsProps) => {
   const backgroundImage =
     metadata.background ||
     metadata.poster ||
-    'https://placehold.jp/24/171717/ffffff/800x450.png?text=Vega';
+    'https://placehold.jp/24/171717/ffffff/800x450.png?text=9Wolf';
   const hasArtwork = !!(metadata.background || metadata.poster);
 
   return (
