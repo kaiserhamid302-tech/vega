@@ -2,3 +2,4 @@
 - [9Wolf product identity](9wolf-identity.md) — Product name is 9Wolf; intended Android application ID is `com.ninewolf.app`.
 - [Nested Git handling](nested-git-handling.md) — Replit may flatten nested Git metadata; verify the authoritative upstream branch after workspace snapshots.
 - [NPM install diagnostics](9wolf-npm-install-diagnostics.md) — Check the actual resolver error; pnpm needs hoisted links for this SDK 57 app's patches and Jest transforms.
+- [Expo cloud simulators](expo-cloud-simulators.md) — The `ninewolfs-team` Expo organization currently cannot start cloud simulators; Android runtime QA needs a physical device or later enablement.

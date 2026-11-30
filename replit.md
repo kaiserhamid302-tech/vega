@@ -29,10 +29,10 @@ The official `package-lock.json` is preserved. Replit dependency installation us
 - Android application ID: `com.ninewolf.app`
 - EAS project: `@ninewolfs-team/ninewolf` (project ID `94d7e339-6f3f-4cf9-873d-0849ee9517de`), linked and confirmed by read-only Expo queries.
 - Google Play submission credentials: not configured; upstream submission settings were removed.
-- GitHub source: the local `origin` is `kaiserhamid302-tech/vega`, but `origin/main` is six commits behind this workspace and has no `apps/android/` source. The Expo project's repository connection has not been verified.
-- Release signing: Expo Build can manage its own project credentials, but the inherited signing plugin also reads custom `MYAPP_UPLOAD_*` variables and falls back to the debug keystore when they are absent. Confirm the effective signing in build logs before distributing any APK.
+- GitHub source: the local `origin` is `kaiserhamid302-tech/vega`. Expo is connected to this repository with base directory `/apps/android`; the 9Wolf APK source was pushed to `ninewolf-apk-build` (commit `9ec7381`).
+- Release signing: the inherited plugin reads custom `MYAPP_UPLOAD_*` variables and can fall back to the debug keystore. The 2026-11-30 preview build instead used Expo-managed remote Android credentials; logs confirmed a release signing config and passed `validateSigningRelease`. Continue checking signing logs for future builds.
 
-The existing `development` and `preview` EAS profiles describe APK outputs. The `preview` profile is an APK release build. No EAS build, emulator session, or submission has been run. The correct source must first be available on a GitHub ref connected to this Expo project. Do not submit a build.
+The `preview` EAS profile creates an APK release build. Build `ce9a8bf3-a81c-48bf-817f-7e188cf55a56` completed as app version `5.3.2`, Android version code `217`; no store submission was made. Expo cloud simulators are not available to the `ninewolfs-team` organization, and this workspace has no Android SDK, emulator, or `adb`, so runtime installation and launch remain unverified.
 
 ## Licensing
 
@@ -42,4 +42,4 @@ The pinned upstream source is under the PolyForm Noncommercial License 1.0.0. Th
 
 - Only the Android source is imported in the canonical `apps/android/` path. A separate Web app and Live TV feature have not been added.
 - Provider functionality remains the upstream Vega implementation; provider sources and actual playback have not been tested in this environment.
-- The app still needs an independently signed development APK for native device testing.
+- Android launch, provider loading, and real playback still need testing on a physical Android device or when cloud simulators become available.
