@@ -1,4 +1,4 @@
-- [9Wolf source baseline](9wolf-source-baseline.md) — Use only the approved Apache 2.0-era Vega source; audit any later code before merging.
+- [9Wolf source baseline](9wolf-source-baseline.md) — The selected Vega v5.3.2 baseline is PolyForm Noncommercial; preserve notices and review later source changes.
 - [9Wolf product identity](9wolf-identity.md) — Product name is 9Wolf; intended Android application ID is `com.ninewolf.app`.
 - [Nested Git handling](nested-git-handling.md) — Replit may flatten nested Git metadata; verify the authoritative upstream branch after workspace snapshots.
-- [NPM install diagnostics](9wolf-npm-install-diagnostics.md) — In the approved baseline, npm 11's “missing lockfile” message can mask EOVERRIDE and an unrecorded Metro peer tree.
+- [NPM install diagnostics](9wolf-npm-install-diagnostics.md) — Check the actual resolver error; pnpm needs hoisted links for this SDK 57 app's patches and Jest transforms.
