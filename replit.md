@@ -1,45 +1,44 @@
-# [Project name]
+# 9Wolf Android
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+9Wolf is an Android application based on the complete official Vega Android source. The verified source snapshot is Vega `v5.3.2` at commit `ff686ff6affaad8b7bf92667a345cb1b04eb3605`.
 
-## Run & Operate
+## Run and develop
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Install the Android app dependencies from the workspace root:
+  `pnpm --dir apps/android install --frozen-lockfile`
+- Build the provider sandbox bundle:
+  `pnpm --dir apps/android run build:sandbox`
+- Start Metro for a previously built custom development client:
+  `pnpm --dir apps/android exec expo start --dev-client`
+- Run the JavaScript test suite:
+  `pnpm --dir apps/android run test -- --runInBand`
 
-## Stack
+This project includes custom Kotlin modules and `expo-dev-client`; stock Expo Go cannot provide those native capabilities. A matching Android development APK must exist before the app can run on a device. The current Replit container has no Java, Gradle, Android SDK, or `adb`, so native APK compilation and device installation are not available here.
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+## Source and layout
 
-## Where things live
+- `apps/android/` — canonical Android source, native modules, assets, plugins, tests, and upstream package files.
+- `9wolf/` — the pre-existing imported snapshot, retained unchanged; it is not the canonical baseline.
+- `lib/`, `artifacts/`, and `scripts/` — Replit workspace scaffolding, not part of the Android app.
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+The official `package-lock.json` is preserved. Replit dependency installation uses the additional `pnpm-lock.yaml` and the exact pnpm version declared in `apps/android/package.json`. The Android folder is an independent one-package pnpm workspace; hoisted linking matches the original Metro/Jest assumptions. `expo-modules-core` is an explicit development dependency so the upstream patch-package step can apply its SDK-matched patch.
 
-## Architecture decisions
+## App identity and build setup
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Display name: 9Wolf
+- Android application ID: `com.ninewolf.app`
+- EAS project: not linked; the upstream Vega project ID was removed.
+- Google Play submission credentials: not configured; upstream submission settings were removed.
+- Release signing: requires 9Wolf-owned signing credentials before a release APK can be trusted or distributed.
 
-## Product
+The existing `development` and `preview` EAS profiles describe APK outputs, but no EAS build or submission has been run. Do not submit a build until an independent 9Wolf EAS project and signing setup are supplied.
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+## Licensing
 
-## User preferences
+The pinned upstream source is under the PolyForm Noncommercial License 1.0.0. The upstream `LICENSE` and `NOTICE` files are preserved. Commercial use, paid access, advertising, or inclusion in a commercial product requires a separate commercial license from the rights holder. This is a technical summary, not legal advice.
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+## Current scope and known gaps
 
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Only the Android source is imported in the canonical `apps/android/` path. A separate Web app and Live TV feature have not been added.
+- Provider functionality remains the upstream Vega implementation; provider sources and actual playback have not been tested in this environment.
+- The app still needs an independently signed development APK for native device testing.
