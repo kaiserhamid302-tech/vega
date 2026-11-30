@@ -27,11 +27,11 @@ The official `package-lock.json` is preserved. Replit dependency installation us
 
 - Display name: 9Wolf
 - Android application ID: `com.ninewolf.app`
-- EAS project: not linked; the upstream Vega project ID was removed.
+- EAS project: `@ninewolfs-team/ninewolf`; linked from the project details supplied by the user and verified through Expo's read-only build list.
 - Google Play submission credentials: not configured; upstream submission settings were removed.
 - Release signing: requires 9Wolf-owned signing credentials before a release APK can be trusted or distributed.
 
-The existing `development` and `preview` EAS profiles describe APK outputs, but no EAS build or submission has been run. Do not submit a build until an independent 9Wolf EAS project and signing setup are supplied.
+The existing `development` and `preview` EAS profiles describe APK outputs. The 9Wolf EAS project is now linked, but no EAS build or submission has been run; the EAS project still needs a connected GitHub repository before the remote build can start. Do not submit a build.
 
 ## Licensing
 

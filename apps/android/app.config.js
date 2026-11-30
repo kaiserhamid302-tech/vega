@@ -144,6 +144,7 @@ module.exports = () => {
   ];
   return {
     expo: {
+      owner: 'ninewolfs-team',
       name: '9Wolf',
       scheme: [APP_SCHEME, 'vegaapp', 'com.vega', 'vega-cast'],
       displayName: '9Wolf',
@@ -209,6 +210,9 @@ module.exports = () => {
       },
       platforms: ['ios', 'android'],
       extra: {
+        eas: {
+          projectId: '94d7e339-6f3f-4cf9-873d-0849ee9517de',
+        },
         vegaCastServiceUrl:
           process.env.VEGA_CAST_SERVICE_URL ||
           'https://cast.vega-app.in/vega-cast/v1',
