@@ -20,6 +20,7 @@
       },
       "distribution": "internal",
       "android": {
+        "image": "latest",
         "buildType": "apk",
         "gradleCommand": ":app:assembleRelease"
       }
