@@ -15,6 +15,7 @@
       }
     },
     "preview": {
+      "credentialsSource": "remote",
       "env": {
         "APP_VARIANT": "standalone"
       },
@@ -26,6 +27,7 @@
       }
     },
     "preview_tv": {
+      "credentialsSource": "remote",
       "env": {
         "APP_VARIANT": "tv",
         "EXPO_TV": "1"
@@ -37,6 +39,7 @@
       }
     },
     "production": {
+      "credentialsSource": "remote",
       "env": {
         "APP_VARIANT": "playstore"
       },
@@ -45,6 +48,7 @@
       }
     },
     "production_tv": {
+      "credentialsSource": "remote",
       "env": {
         "APP_VARIANT": "playstore",
         "EXPO_TV": "1"

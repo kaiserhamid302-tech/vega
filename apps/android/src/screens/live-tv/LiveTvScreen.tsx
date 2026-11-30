@@ -23,6 +23,7 @@ import LiveTvChannelCard from '../../components/live-tv/LiveTvChannelCard';
 import LiveTvOptionSheet, {
   type LiveTvOption,
 } from '../../components/live-tv/LiveTvOptionSheet';
+import LiveTvPlaylistSheet from '../../components/live-tv/LiveTvPlaylistSheet';
 import AppText from '../../components/ui/Text';
 import {
   MAX_M3U_FILE_BYTES,
@@ -47,6 +48,8 @@ type FilterKind = 'country' | 'category' | 'language';
 
 const CATALOG_QUERY_KEY = ['live-tv', 'catalog-v1'];
 const CATALOG_STALE_MS = 6 * 60 * 60 * 1000;
+const createPlaylistId = () =>
+  `m3u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
 
 const Button = ({
   icon,
@@ -154,13 +157,16 @@ const LiveTvScreen = ({navigation}: Props) => {
   const insets = useSafeAreaInsets();
   const provider = useContentStore(state => state.provider);
   const {
-    customPlaylist,
+    playlists,
+    activePlaylistId,
     favoriteKeys,
     recentKeys,
     toggleFavorite,
     recordRecentlyWatched,
-    setCustomPlaylist,
-    clearCustomPlaylist,
+    addPlaylist,
+    selectPlaylist,
+    renamePlaylist,
+    removePlaylist,
   } = useLiveTvStore();
   const [activeTab, setActiveTab] = useState<LiveTvTab>('all');
   const [searchText, setSearchText] = useState('');
@@ -172,9 +178,12 @@ const LiveTvScreen = ({navigation}: Props) => {
     null,
   );
   const [menuVisible, setMenuVisible] = useState(false);
+  const [playlistManagerVisible, setPlaylistManagerVisible] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [sortBySources, setSortBySources] = useState(true);
   const [importMessage, setImportMessage] = useState('');
+  const activePlaylist =
+    playlists.find(playlist => playlist.id === activePlaylistId) ?? null;
 
   const {
     data: catalog,
@@ -193,14 +202,14 @@ const LiveTvScreen = ({navigation}: Props) => {
 
   const channels = useMemo(() => {
     const seen = new Set<string>();
-    return [...(catalog?.channels ?? []), ...(customPlaylist?.channels ?? [])]
+    return [...(catalog?.channels ?? []), ...(activePlaylist?.channels ?? [])]
       .filter(channel => {
         if (seen.has(channel.key)) return false;
         seen.add(channel.key);
         return true;
       })
       .sort((left, right) => left.name.localeCompare(right.name));
-  }, [catalog?.channels, customPlaylist?.channels]);
+  }, [activePlaylist?.channels, catalog?.channels]);
 
   const countryOptions = useMemo<LiveTvOption[]>(() => {
     const values = new Map<string, string>(
@@ -441,7 +450,8 @@ const LiveTvScreen = ({navigation}: Props) => {
         return new File(asset.uri).text().then(text => {
           const name = asset.name?.replace(/\.(m3u8?)$/i, '') || 'Custom M3U';
           const parsed = parseM3UPlaylist(text, name);
-          setCustomPlaylist({
+          addPlaylist({
+            id: createPlaylistId(),
             name: parsed.name,
             importedAt: Date.now(),
             channels: parsed.channels,
@@ -462,26 +472,7 @@ const LiveTvScreen = ({navigation}: Props) => {
         Alert.alert('Could not import M3U', message);
       })
       .then(() => setIsImporting(false));
-  }, [setCustomPlaylist]);
-
-  const confirmClearPlaylist = useCallback(() => {
-    if (!customPlaylist) return;
-    Alert.alert(
-      'Remove custom playlist?',
-      `This removes “${customPlaylist.name}” from this device. IPTV-org channels stay available.`,
-      [
-        {text: 'Cancel', style: 'cancel'},
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: () => {
-            clearCustomPlaylist();
-            setImportMessage('');
-          },
-        },
-      ],
-    );
-  }, [clearCustomPlaylist, customPlaylist]);
+  }, [addPlaylist]);
 
   const selectedFilterOptions = filterSheet?.options ?? [];
   const selectedFilterValue = filterSheet?.value ?? '';
@@ -719,10 +710,9 @@ const LiveTvScreen = ({navigation}: Props) => {
             <AppText
               role="bodySmall"
               style={{color: colors.onSurfaceVariant, marginTop: 3}}>
-              {(catalog?.channels.length ?? 0).toLocaleString()} public channels
-              {customPlaylist
-                ? ` · + ${customPlaylist.channels.length.toLocaleString()} custom`
-                : ''}
+              {activePlaylist
+                ? `${activePlaylist.name} · ${activePlaylist.channels.length.toLocaleString()} channels`
+                : `${(catalog?.channels.length ?? 0).toLocaleString()} public channels`}
             </AppText>
           </View>
           <Pressable
@@ -750,38 +740,48 @@ const LiveTvScreen = ({navigation}: Props) => {
           </Pressable>
         </View>
 
-        {customPlaylist ? (
+        <View
+          style={{
+            alignItems: 'center',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            marginHorizontal: 18,
+            marginTop: 9,
+          }}>
           <View
             style={{
               alignItems: 'center',
               flexDirection: 'row',
-              justifyContent: 'space-between',
-              marginHorizontal: 18,
-              marginTop: 9,
+              flex: 1,
+              gap: 6,
             }}>
-            <View style={{alignItems: 'center', flexDirection: 'row', gap: 6, flex: 1}}>
-              <MaterialCommunityIcons
-                name="playlist-check"
-                size={16}
-                color={colors.secondary}
-              />
-              <AppText
-                numberOfLines={1}
-                role="labelSmall"
-                style={{color: colors.secondary, flex: 1}}>
-                {customPlaylist.name}
-              </AppText>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              onPress={confirmClearPlaylist}
-              style={{paddingHorizontal: 8, paddingVertical: 5}}>
-              <AppText role="labelSmall" style={{color: colors.onSurfaceVariant}}>
-                Remove
-              </AppText>
-            </Pressable>
+            <MaterialCommunityIcons
+              name={activePlaylist ? 'playlist-check' : 'playlist-music'}
+              size={16}
+              color={activePlaylist ? colors.secondary : colors.onSurfaceVariant}
+            />
+            <AppText
+              numberOfLines={1}
+              role="labelSmall"
+              style={{
+                color: activePlaylist ? colors.secondary : colors.onSurfaceVariant,
+                flex: 1,
+              }}>
+              {activePlaylist
+                ? `${activePlaylist.name} · ${activePlaylist.channels.length.toLocaleString()} channels`
+                : 'No M3U playlist selected'}
+            </AppText>
           </View>
-        ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setPlaylistManagerVisible(true)}
+            style={{paddingHorizontal: 8, paddingVertical: 5}}
+            testID="manage-playlists">
+            <AppText role="labelSmallEmphasized" style={{color: colors.primary}}>
+              Playlists
+            </AppText>
+          </Pressable>
+        </View>
 
         {importMessage ? (
           <AppText
@@ -805,7 +805,7 @@ const LiveTvScreen = ({navigation}: Props) => {
               padding: 10,
             }}>
             <AppText role="bodySmall" style={{color: '#FFDDE3'}}>
-              IPTV-org refresh failed. Your saved playlist is still available.
+              IPTV-org refresh failed. Your saved playlist stays available.
             </AppText>
           </View>
         ) : null}
@@ -877,10 +877,9 @@ const LiveTvScreen = ({navigation}: Props) => {
       colors.onSurfaceVariant,
       colors.primary,
       colors.secondary,
-      confirmClearPlaylist,
+      activePlaylist,
       countryFilter,
       countryOptions,
-      customPlaylist,
       error,
       filteredChannels.length,
       importMessage,
@@ -1041,6 +1040,19 @@ const LiveTvScreen = ({navigation}: Props) => {
         onClose={() => setMenuVisible(false)}
         onOpenLibrary={() => navigation.navigate('WatchListStack')}
         onOpenSettings={() => navigation.navigate('SettingsStack')}
+      />
+
+      <LiveTvPlaylistSheet
+        visible={playlistManagerVisible}
+        playlists={playlists}
+        activePlaylistId={activePlaylistId}
+        onSelect={selectPlaylist}
+        onRename={renamePlaylist}
+        onRemove={playlistId => {
+          removePlaylist(playlistId);
+          setImportMessage('Playlist removed from this device.');
+        }}
+        onClose={() => setPlaylistManagerVisible(false)}
       />
 
       {filterSheet ? (

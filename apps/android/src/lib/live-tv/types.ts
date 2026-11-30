@@ -31,6 +31,7 @@ export interface LiveTvCatalog {
 }
 
 export interface CustomLiveTvPlaylist {
+  id: string;
   name: string;
   importedAt: number;
   channels: LiveTvChannel[];

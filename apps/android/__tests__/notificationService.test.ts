@@ -4,6 +4,7 @@ const mockResumeDownload = jest.fn(async () => undefined);
 const mockStartQueuedDownloadNow = jest.fn(async () => undefined);
 const mockWaitForDownloadsHydration = jest.fn(async () => undefined);
 const mockOpenDownloadsScreen = jest.fn();
+const mockGetApkPackageName = jest.fn(async () => 'com.ninewolf.app');
 
 jest.mock('../src/App', () => ({
   openDownloadsScreen: mockOpenDownloadsScreen,
@@ -46,6 +47,7 @@ jest.mock('../src/lib/storage', () => ({
 jest.mock('@dr.pogodin/react-native-fs', () => ({
   __esModule: true,
   exists: jest.fn(async () => false),
+  unlink: jest.fn(async () => undefined),
 }));
 
 jest.mock('@himanshu8443/react-native-apk-installer', () => ({
@@ -70,6 +72,16 @@ jest.mock('expo-file-system/legacy', () => ({
   ),
 }));
 
+jest.mock('expo-application', () => ({
+  __esModule: true,
+  applicationId: 'com.ninewolf.app',
+}));
+
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: {expoConfig: {android: {package: 'com.ninewolf.app'}}},
+}));
+
 jest.mock('../src/lib/downloadManager', () => ({
   cancelDownload: mockCancelDownload,
   pauseDownload: mockPauseDownload,
@@ -79,6 +91,7 @@ jest.mock('../src/lib/downloadManager', () => ({
 }));
 
 import {EventType} from '@notifee/react-native';
+import {NativeModules, Platform} from 'react-native';
 import notifee from '@notifee/react-native';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import RNApkInstaller from '@himanshu8443/react-native-apk-installer';
@@ -92,6 +105,7 @@ const mockGetNotificationSettings =
   notifee.getNotificationSettings as jest.Mock;
 const mockRequestPermission = notifee.requestPermission as jest.Mock;
 const mockFileExists = RNFS.exists as jest.Mock;
+const mockUnlink = RNFS.unlink as jest.Mock;
 const mockHaveUnknownAppSourcesPermission =
   RNApkInstaller.haveUnknownAppSourcesPermission as jest.Mock;
 const mockStartActivityAsync = IntentLauncher.startActivityAsync as jest.Mock;
@@ -104,6 +118,15 @@ describe('notification service download lifecycle', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     mockFileExists.mockResolvedValue(false);
+    mockGetApkPackageName.mockResolvedValue('com.ninewolf.app');
+    Object.defineProperty(Platform, 'OS', {
+      configurable: true,
+      value: 'android',
+    });
+    Object.defineProperty(NativeModules, 'ApkMetadata', {
+      configurable: true,
+      value: {getPackageName: mockGetApkPackageName},
+    });
     mockHaveUnknownAppSourcesPermission.mockResolvedValue(true);
     await notificationService.resetDownloadForegroundState();
     mockStopForegroundService.mockClear();
@@ -454,6 +477,54 @@ describe('notification service download lifecycle', () => {
           filePath: '/cache/vega-update.apk',
         },
       }),
+    );
+  });
+
+  it('blocks and deletes an APK when its package identity does not match 9Wolf', async () => {
+    mockFileExists.mockResolvedValueOnce(true);
+    mockGetApkPackageName.mockResolvedValueOnce('com.other.app');
+
+    await notificationService.actionHandler({
+      type: EventType.PRESS,
+      detail: {
+        pressAction: {id: 'default'},
+        notification: {
+          data: {action: 'install', filePath: '/cache/untrusted.apk'},
+        },
+      } as never,
+    });
+
+    expect(mockGetApkPackageName).toHaveBeenCalledWith('/cache/untrusted.apk');
+    expect(mockUnlink).toHaveBeenCalledWith('/cache/untrusted.apk');
+    expect(mockHaveUnknownAppSourcesPermission).not.toHaveBeenCalled();
+    expect(mockGetContentUriAsync).not.toHaveBeenCalled();
+    expect(mockDisplayNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'downloadComplete',
+        title: 'Update blocked',
+        body: 'This APK is not a verified 9Wolf update.',
+      }),
+    );
+  });
+
+  it('blocks installation when native APK metadata is unavailable', async () => {
+    mockFileExists.mockResolvedValueOnce(true);
+    delete NativeModules.ApkMetadata;
+
+    await notificationService.actionHandler({
+      type: EventType.ACTION_PRESS,
+      detail: {
+        pressAction: {id: 'install'},
+        notification: {
+          data: {filePath: '/cache/unreadable.apk'},
+        },
+      } as never,
+    });
+
+    expect(mockHaveUnknownAppSourcesPermission).not.toHaveBeenCalled();
+    expect(mockGetContentUriAsync).not.toHaveBeenCalled();
+    expect(mockDisplayNotification).toHaveBeenCalledWith(
+      expect.objectContaining({title: 'Update blocked'}),
     );
   });
 

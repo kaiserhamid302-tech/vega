@@ -15,13 +15,6 @@ module.exports = function withAndroidSigning(config) {
       const buildGradle = path.join(appDir, 'build.gradle');
       const signingGradle = path.join(appDir, 'with-signing.gradle');
 
-      // Auto-copy keystore to android/app if it exists
-      const keystoreSrc = path.join(projectRoot, 'vega-key.keystore');
-      const keystoreDest = path.join(appDir, 'vega-key.keystore');
-      if (fs.existsSync(keystoreSrc)) {
-        fs.copyFileSync(keystoreSrc, keystoreDest);
-      }
-
       // Create signing gradle that extends signingConfigs during android block
       const signingContent = `// Auto-applied by with-android-signing config plugin
 android {
@@ -31,52 +24,47 @@ android {
             def envStorePassword = System.getenv('MYAPP_UPLOAD_STORE_PASSWORD')
             def envKeyAlias = System.getenv('MYAPP_UPLOAD_KEY_ALIAS')
             def envKeyPassword = System.getenv('MYAPP_UPLOAD_KEY_PASSWORD')
-            
+
+            def suppliedSigningValues = [envStoreFile, envStorePassword, envKeyAlias, envKeyPassword].count { it }
+            if (suppliedSigningValues > 0 && suppliedSigningValues < 4) {
+                throw new GradleException('Custom release signing is incomplete; provide all four MYAPP_UPLOAD_* values.')
+            }
+
             if (envStoreFile && envStorePassword && envKeyAlias && envKeyPassword) {
                 def keystoreFile = file(envStoreFile)
-                println "Keystore file path: \${envStoreFile}"
-                println "Keystore file exists: \${keystoreFile.exists()}"
-                
+
                 if (keystoreFile.exists()) {
                     storeFile keystoreFile
                     storePassword envStorePassword
                     keyAlias envKeyAlias
                     keyPassword envKeyPassword
-                    println "Release signing config configured successfully"
+                    println "Custom release signing configuration is available."
                 } else {
-                    println "Keystore file not found: \${envStoreFile}"
+                    throw new GradleException('Custom release keystore file does not exist.')
                 }
             } else {
-                println "Missing signing environment variables:"
-                println "  MYAPP_UPLOAD_STORE_FILE: \${envStoreFile}"
-                println "  MYAPP_UPLOAD_STORE_PASSWORD: \${envStorePassword ? '***' : 'null'}"
-                println "  MYAPP_UPLOAD_KEY_ALIAS: \${envKeyAlias}"
-                println "  MYAPP_UPLOAD_KEY_PASSWORD: \${envKeyPassword ? '***' : 'null'}"
+                println "No repository keystore will be used; keep the Expo-managed release signing configuration."
             }
         }
     }
 }
 
-// Use afterEvaluate to forcefully override the release signing config
+// Refuse a debug-signed APK instead of treating the debug key as a release key.
 afterEvaluate {
-    def releaseSigningConfig = android.signingConfigs.release
-    println "🔧 Final signing config check:"
-    println "  Release signingConfig storeFile: \${releaseSigningConfig.storeFile}"
-    println "  Current release buildType signingConfig: \${android.buildTypes.release.signingConfig?.name}"
-    
-    if (releaseSigningConfig.storeFile && releaseSigningConfig.storeFile.exists()) {
-        // Force override the signing config
-        android.buildTypes.release.signingConfig = releaseSigningConfig
-        println "✅ Applied release signing config: \${releaseSigningConfig.storeFile.absolutePath}"
-        println "  Final release buildType signingConfig: \${android.buildTypes.release.signingConfig?.name}"
-    } else {
-        println "❌ Release signing config not applied, using debug keystore"
-        if (releaseSigningConfig.storeFile) {
-            println "   Keystore file does not exist: \${releaseSigningConfig.storeFile.absolutePath}"
-        } else {
-            println "   No keystore file configured"
-        }
+    def releaseSigningConfig = android.buildTypes.release.signingConfig
+    if (!releaseSigningConfig || releaseSigningConfig.name == 'debug') {
+        throw new GradleException('Refusing to produce a 9Wolf release APK with the debug signing key.')
     }
+    def debugStoreFile = android.signingConfigs.debug?.storeFile
+    def releaseStoreFile = releaseSigningConfig.storeFile
+    if (debugStoreFile && releaseStoreFile &&
+        debugStoreFile.canonicalPath == releaseStoreFile.canonicalPath) {
+        throw new GradleException('Refusing to produce a 9Wolf release APK with the debug keystore.')
+    }
+    if (!releaseStoreFile || !releaseStoreFile.exists()) {
+        throw new GradleException('Release signing is not configured. Preserve the existing Expo-managed Android key.')
+    }
+    println "Release signing is configured with a non-debug keystore. Compare its certificate fingerprint before sharing the APK."
 }
 `;
       fs.writeFileSync(signingGradle, signingContent, 'utf8');

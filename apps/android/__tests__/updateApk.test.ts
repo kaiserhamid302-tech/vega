@@ -63,6 +63,20 @@ describe('downloaded 9Wolf APK verification', () => {
     );
   });
 
+  it('rejects APKs when native package metadata cannot be read', async () => {
+    Object.defineProperty(NativeModules, 'ApkMetadata', {
+      configurable: true,
+      value: {
+        getPackageName: jest.fn(async () => {
+          throw new Error('metadata unavailable');
+        }),
+      },
+    });
+    await expect(isNinewolfUpdateApk('/cache/release.apk')).resolves.toBe(
+      false,
+    );
+  });
+
   it('rejects a mismatched installed app identity', async () => {
     Object.defineProperty(Application, 'applicationId', {
       configurable: true,

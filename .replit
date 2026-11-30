@@ -20,6 +20,10 @@ author = "agent"
 task = "workflow.run"
 args = "9Wolf Android Metro"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "android-dependencies"
+
 [[workflows.workflow]]
 name = "9Wolf Android Metro"
 author = "agent"
@@ -30,6 +34,17 @@ outputType = "console"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --dir apps/android exec expo start --dev-client"
+
+[[workflows.workflow]]
+name = "android-dependencies"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --dir apps/android install --frozen-lockfile && git diff --exit-code -- apps/android/package-lock.json"
+
+[workflows.workflow.metadata]
+isValidation = true
 
 [agent]
 stack = "PNPM_WORKSPACE"
