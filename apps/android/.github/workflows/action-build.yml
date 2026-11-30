@@ -24,6 +24,7 @@ jobs:
       CI: '1'
       EXPO_TV: '1'
       EXPO_NO_TELEMETRY: '1'
+      NINEWOLF_UPDATE_REPOSITORY: ${{ github.repository }}
       MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}

@@ -41,6 +41,7 @@ test('main pushes cancel previous runs and use nightly signing for both TV varia
   const job = workflow.jobs.build;
   assert.equal(job.environment, 'nightly');
   assert.equal(job.env.EXPO_TV, '1');
+  assert.equal(job.env.NINEWOLF_UPDATE_REPOSITORY, '${{ github.repository }}');
   const androidSetup = job.steps.find(step => step.uses === 'android-actions/setup-android@v3');
   assert.equal(androidSetup.with.packages, 'platform-tools');
   assert.equal(Object.values(job.env).some(value => String(value).includes('runner.')), false);
@@ -66,11 +67,11 @@ test('main pushes cancel previous runs and use nightly signing for both TV varia
   assert.equal(job.steps.some(step => step.uses?.includes('upload-artifact')), false);
 });
 
-test('reuses the existing draft and replaces both fixed asset names', async () => {
+test('reuses the existing draft and publishes selector-compatible 9Wolf asset names', async () => {
   const f = fixture(); await updateDraft(f.args);
   assert.equal(f.calls.filter(([name]) => name === 'create').length, 0);
   assert.deepEqual(f.calls.filter(([name]) => name === 'delete').map(([, args]) => args.asset_id), [21, 22]);
-  assert.deepEqual(f.calls.filter(([name]) => name === 'upload').map(([, args]) => args.name), ['vega-v5.3.0.apk', 'vega-tv-playstore.aab']);
+  assert.deepEqual(f.calls.filter(([name]) => name === 'upload').map(([, args]) => args.name), ['9wolf-tv.apk', '9wolf-tv-playstore.aab']);
   const metadata = f.calls.find(([name]) => name === 'update')[1];
   assert.equal(metadata.body.includes('Both builds support TV'), false);
   assert.equal(metadata.body.includes('com.vega'), false);
@@ -88,6 +89,13 @@ test('creates only the fixed draft on first use', async () => {
 test('never uploads binaries to a published release', async () => {
   const f = fixture({draft: false});
   await assert.rejects(updateDraft(f.args), /public release/);
+  assert.deepEqual(f.calls, []);
+});
+
+test('never publishes an Action build draft to upstream Vega', async () => {
+  const f = fixture();
+  f.args.context.repo = {owner: 'vega-org', repo: 'vega-app'};
+  await assert.rejects(updateDraft(f.args), /upstream Vega repository/);
   assert.deepEqual(f.calls, []);
 });
 

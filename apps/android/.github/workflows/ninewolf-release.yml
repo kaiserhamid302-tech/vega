@@ -1,0 +1,208 @@
+name: 9Wolf Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: ninewolf-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: nightly
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      NINEWOLF_UPDATE_REPOSITORY: ${{ github.repository }}
+      MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      PROXY_API_URL: ${{ secrets.PROXY_API_URL }}
+    steps:
+      - name: Check release repository and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${NINEWOLF_UPDATE_REPOSITORY,,}" = "vega-org/vega-app" ]; then
+            echo "Refusing to publish 9Wolf releases to upstream Vega." >&2
+            exit 1
+          fi
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tags must use the stable vX.Y.Z format." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install and verify Android CMake
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if sdkmanager --install 'cmake;3.22.1' && "$ANDROID_HOME/cmake/3.22.1/bin/cmake" --version; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo 'Android CMake installation failed after three attempts.' >&2
+              exit 1
+            fi
+            sleep 10
+          done
+
+      - name: Load nightly signing credentials
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MYAPP_UPLOAD_STORE_FILE="$RUNNER_TEMP/ninewolf-release.keystore"
+          printf 'MYAPP_UPLOAD_STORE_FILE=%s\n' "$MYAPP_UPLOAD_STORE_FILE" >> "$GITHUB_ENV"
+          : "${KEYSTORE_BASE64:?Missing nightly KEYSTORE_BASE64 secret}"
+          : "${MYAPP_UPLOAD_STORE_PASSWORD:?Missing nightly KEYSTORE_PASSWORD secret}"
+          : "${MYAPP_UPLOAD_KEY_ALIAS:?Missing nightly KEY_ALIAS secret}"
+          : "${MYAPP_UPLOAD_KEY_PASSWORD:?Missing nightly KEY_PASSWORD secret}"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$MYAPP_UPLOAD_STORE_FILE"
+          chmod 600 "$MYAPP_UPLOAD_STORE_FILE"
+          mkdir -p release-apks
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate mobile Android project
+        env:
+          APP_VARIANT: standalone
+        run: npm run build:sandbox && npx expo prebuild --platform android --clean --no-install
+
+      - name: Verify mobile update feed configuration
+        env:
+          APP_VARIANT: standalone
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx expo config --json | node -e '
+            let input = "";
+            process.stdin.on("data", chunk => input += chunk);
+            process.stdin.on("end", () => {
+              const config = JSON.parse(input);
+              const actual = config.extra?.ninewolfUpdateRepository;
+              if (actual !== process.env.NINEWOLF_UPDATE_REPOSITORY) {
+                throw new Error(`Expected the 9Wolf update repository, got ${actual || "unset"}`);
+              }
+              const expectedVersion = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+              if (config.version !== expectedVersion) {
+                throw new Error(`Release tag ${expectedVersion} does not match app version ${config.version}`);
+              }
+              console.log(`Update metadata will use ${actual}`);
+            });
+          '
+
+      - name: Build and name mobile APK
+        env:
+          APP_VARIANT: standalone
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x android/gradlew
+          cd android
+          ./gradlew :app:assembleRelease --build-cache --no-daemon --max-workers=1 --no-parallel --console=plain --stacktrace \
+            '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=768m -XX:+UseSerialGC' \
+            -Pkotlin.compiler.execution.strategy=in-process
+          cd ..
+          mapfile -t apks < <(find android/app/build/outputs/apk/release -type f -name '*.apk' ! -name '*unsigned*')
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected one signed mobile APK, found ${#apks[@]}." >&2
+            exit 1
+          fi
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          test -n "$APKSIGNER"
+          "$AAPT" dump badging "${apks[0]}" | grep -F "package: name='com.ninewolf.app'" >/dev/null
+          "$APKSIGNER" verify "${apks[0]}"
+          cp "${apks[0]}" release-apks/9wolf-mobile.apk
+
+      - name: Generate TV Android project
+        env:
+          APP_VARIANT: tv
+          EXPO_TV: '1'
+        run: npm run build:sandbox && npx expo prebuild --platform android --clean --no-install
+
+      - name: Build and name TV APK
+        env:
+          APP_VARIANT: tv
+          EXPO_TV: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x android/gradlew
+          cd android
+          ./gradlew :app:assembleRelease --build-cache --no-daemon --max-workers=1 --no-parallel --console=plain --stacktrace \
+            '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=768m -XX:+UseSerialGC' \
+            -Pkotlin.compiler.execution.strategy=in-process
+          cd ..
+          python3 scripts/check-tv-device-support.py
+          mapfile -t apks < <(find android/app/build/outputs/apk/release -type f -name '*.apk' ! -name '*unsigned*')
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected one signed TV APK, found ${#apks[@]}." >&2
+            exit 1
+          fi
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          test -n "$APKSIGNER"
+          "$AAPT" dump badging "${apks[0]}" | grep -F "package: name='com.ninewolf.app'" >/dev/null
+          "$APKSIGNER" verify "${apks[0]}"
+          cp "${apks[0]}" release-apks/9wolf-tv.apk
+
+      - name: Publish 9Wolf release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: 9Wolf ${{ github.ref_name }}
+          body: |
+            9Wolf Android release ${{ github.ref_name }}.
+
+            This release belongs to `${{ github.repository }}`. The updater reads release metadata from this repository only.
+            Assets: `9wolf-mobile.apk` for phones and `9wolf-tv.apk` for Android TV.
+          files: |
+            release-apks/9wolf-mobile.apk
+            release-apks/9wolf-tv.apk
+          draft: false
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true
+
+      - name: Remove signing file
+        if: always()
+        shell: bash
+        run: rm -f -- "$RUNNER_TEMP/ninewolf-release.keystore"
