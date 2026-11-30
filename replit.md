@@ -29,7 +29,7 @@ The official `package-lock.json` is preserved. Replit dependency installation us
 - Android application ID: `com.ninewolf.app`
 - EAS project: `@ninewolfs-team/ninewolf` (project ID `94d7e339-6f3f-4cf9-873d-0849ee9517de`), linked and confirmed by read-only Expo queries.
 - Google Play submission credentials: not configured; upstream submission settings were removed.
-- GitHub source: the local `origin` is `kaiserhamid302-tech/vega`, but `origin/main` is four commits behind this workspace and has no `apps/android/` source. The Expo project's repository connection has not been verified.
+- GitHub source: the local `origin` is `kaiserhamid302-tech/vega`, but `origin/main` is six commits behind this workspace and has no `apps/android/` source. The Expo project's repository connection has not been verified.
 - Release signing: Expo Build can manage its own project credentials, but the inherited signing plugin also reads custom `MYAPP_UPLOAD_*` variables and falls back to the debug keystore when they are absent. Confirm the effective signing in build logs before distributing any APK.
 
 The existing `development` and `preview` EAS profiles describe APK outputs. The `preview` profile is an APK release build. No EAS build, emulator session, or submission has been run. The correct source must first be available on a GitHub ref connected to this Expo project. Do not submit a build.
